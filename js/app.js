@@ -70,6 +70,26 @@
     return cell;
   }
 
+  function weatherSymbol(code, isDay) {
+    if (code === 0) { return isDay === 0 ? "☾" : "☀"; }
+    if (code === 1) { return isDay === 0 ? "☾" : "◐"; }
+    if (code === 2) { return "◐"; }
+    if (code === 3) { return "☁"; }
+    if (code === 45 || code === 48) { return "≋"; }
+    if (code >= 51 && code <= 67) { return "☂"; }
+    if (code >= 71 && code <= 77) { return "❄"; }
+    if (code >= 80 && code <= 82) { return "☂"; }
+    if (code >= 85 && code <= 86) { return "❄"; }
+    if (code >= 95 && code <= 99) { return "⚡"; }
+    return "·";
+  }
+
+  function iconCell(className, code, isDay) {
+    var cell = makeCell(className, weatherSymbol(code, isDay));
+    cell.setAttribute("aria-hidden", "true");
+    return cell;
+  }
+
   function renderHourly(items) {
     var container = byId("hourly-list");
     var i;
@@ -83,6 +103,7 @@
       card.className = "hour-card";
       card.appendChild(makeCell("hour-time", formatTime(item.time)));
       card.appendChild(makeCell("hour-temp", formatNumber(item.temperature, "°")));
+      card.appendChild(iconCell("weather-icon hour-icon", item.weather_code, null));
       card.appendChild(makeCell("hour-description", item.description || "Brak opisu"));
       card.appendChild(makeCell("hour-rain", "Opad " + formatNumber(item.precipitation_probability, "%")));
       container.appendChild(card);
@@ -101,6 +122,7 @@
       row = document.createElement("div");
       row.className = "daily-row";
       row.appendChild(makeCell("daily-day", dayName(item.date) + " " + formatDate(item.date)));
+      row.appendChild(iconCell("weather-icon daily-icon", item.weather_code, null));
       row.appendChild(makeCell("daily-weather", item.description || "Brak opisu"));
       row.appendChild(makeCell("daily-range",
         formatNumber(item.temperature_min, "°") + " / " + formatNumber(item.temperature_max, "°")));
@@ -123,6 +145,7 @@
       text("temperature", formatNumber(current.temperature, "°"));
       text("feels-like", formatNumber(current.apparent_temperature, "°"));
       text("condition", current.description);
+      text("current-weather-icon", weatherSymbol(current.weather_code, current.is_day));
       text("humidity", formatNumber(current.humidity, "%"));
       text("pressure", formatNumber(current.pressure, " hPa"));
       text("wind-speed", formatNumber(current.wind_speed, " km/h"));
@@ -138,6 +161,7 @@
       text("temperature", "—");
       text("feels-like", "—");
       text("condition", "Pobieranie danych");
+      text("current-weather-icon", "·");
       text("humidity", "—");
       text("pressure", "—");
       text("wind-speed", "—");
