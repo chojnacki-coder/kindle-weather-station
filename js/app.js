@@ -570,7 +570,8 @@
     refresh: refresh,
     scheduleRefresh: scheduleRefresh,
     selectLocation: selectLocation,
-    resetLocation: resetLocation
+    resetLocation: resetLocation,
+    weatherSymbol: weatherSymbol
   };
   if (!root.KWS_APP_DISABLE_AUTOSTART &&
       document.getElementById("refresh-button") && document.readyState === "loading") {
