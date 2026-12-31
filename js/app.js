@@ -122,8 +122,10 @@
       row = document.createElement("div");
       row.className = "daily-row";
       row.appendChild(makeCell("daily-day", dayName(item.date) + " " + formatDate(item.date)));
-      row.appendChild(iconCell("weather-icon daily-icon", item.weather_code, null));
-      row.appendChild(makeCell("daily-weather", item.description || "Brak opisu"));
+      var weatherCell = makeCell("daily-weather", "");
+      weatherCell.appendChild(iconCell("weather-icon daily-icon", item.weather_code, null));
+      weatherCell.appendChild(makeCell("daily-description", item.description || "Brak opisu"));
+      row.appendChild(weatherCell);
       row.appendChild(makeCell("daily-range",
         formatNumber(item.temperature_min, "°") + " / " + formatNumber(item.temperature_max, "°")));
       row.appendChild(makeCell("daily-rain", formatNumber(item.precipitation_probability, "%")));
