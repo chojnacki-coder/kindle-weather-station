@@ -86,9 +86,12 @@
       },
       location: {
         name: raw.location.name,
+        city: raw.location.city || "",
+        country: raw.location.country || "",
         latitude: raw.location.latitude,
         longitude: raw.location.longitude,
-        timezone: raw.location.timezone
+        timezone: raw.location.timezone,
+        approximate: raw.location.approximate === true
       },
       display: {
         width: raw.display && raw.display.width || 800,

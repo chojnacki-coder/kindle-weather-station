@@ -17,3 +17,10 @@
 - Odrzucono niekompletne prognozy i uszkodzone wpisy cache bez nadpisywania poprzednich poprawnych danych.
 - Rozszerzono testy o błędy sieciowe, timeouty, mock fallbacku XMLHttpRequest, brakujące pomiary i przejścia DST.
 - Dodano lokalny serwer testowy PowerShell dla Windows bez Pythona.
+
+## Konfiguracja lokalizacji
+
+- Zmieniono lokalizację domyślną na przybliżony punkt Pragi-Południe w Warszawie.
+- Dodano wyszukiwanie lokalizacji przez Open-Meteo oraz lokalny zapis samych współrzędnych, bezpiecznej nazwy i źródła.
+- Dodano reset lokalizacji i cache pogody/jakości powietrza rozdzielony współrzędnymi.
+- Dodano mock testy geokodowania, prywatności, timeoutu, fallbacku XHR oraz odświeżenia po zmianie lokalizacji.

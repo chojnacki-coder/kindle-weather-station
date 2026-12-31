@@ -81,6 +81,70 @@ button:disabled {
   color: #666;
 }
 
+.location-settings.hidden {
+  display: none;
+}
+
+.location-settings {
+  display: block;
+  line-height: 1.4;
+}
+
+.location-settings h2 {
+  margin-bottom: 5px;
+}
+
+.location-settings label {
+  display: block;
+  margin-top: 7px;
+  font-weight: bold;
+}
+
+.location-query {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 3px;
+  padding: 6px 8px;
+  border: 1px solid #111;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+}
+
+.location-notice,
+.location-message {
+  margin-top: 5px;
+}
+
+.location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.location-action,
+.location-result {
+  min-height: 40px;
+  padding: 7px 12px;
+}
+
+.location-results {
+  max-height: 150px;
+  overflow: auto;
+  margin-top: 5px;
+}
+
+.location-result {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  text-align: left;
+}
+
 .summary-row {
   display: flex;
   gap: 9px;

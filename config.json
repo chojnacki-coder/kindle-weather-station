@@ -5,11 +5,13 @@
     "language": "pl"
   },
   "location": {
-    "name": "Warszawa – Praga-Południe",
-    "latitude": 52.240100,
-    "longitude": 21.080677,
+    "name": "Praga-Południe",
+    "city": "Warszawa",
+    "country": "Polska",
+    "latitude": 52.244562,
+    "longitude": 21.083991,
     "timezone": "Europe/Warsaw",
-    "coordinates_verified": false
+    "approximate": true
   },
   "display": {
     "width": 800,

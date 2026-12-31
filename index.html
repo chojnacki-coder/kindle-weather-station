@@ -16,9 +16,32 @@
       </div>
       <div class="header-actions">
         <span class="update-label">Aktualizacja: <strong id="last-update">—</strong></span>
+        <button id="location-settings-toggle" type="button" aria-expanded="false">Lokalizacja</button>
         <button id="refresh-button" type="button">Odśwież</button>
       </div>
     </header>
+
+    <section id="location-settings" class="panel location-settings hidden"
+      aria-labelledby="location-settings-heading">
+      <h2 id="location-settings-heading">Ustaw lokalizację</h2>
+      <p>Aktualnie: <strong id="location-current">—</strong></p>
+      <label for="location-query">Miejscowość lub adres w Polsce</label>
+      <input id="location-query" class="location-query" type="text" autocomplete="off">
+      <p class="location-notice">
+        Wpisany tekst zostanie wysłany do Open-Meteo Geocoding i nie będzie zapisywany.
+        Usługa może zwrócić tylko przybliżony punkt, nie numer budynku.
+      </p>
+      <div class="location-actions">
+        <button id="location-search-button" class="location-action" type="button">
+          Wyszukaj
+        </button>
+        <button id="location-reset-button" class="location-action" type="button">
+          Przywróć Pragę-Południe
+        </button>
+      </div>
+      <p id="location-message" class="location-message" role="status"></p>
+      <div id="location-results" class="location-results"></div>
+    </section>
 
     <section class="summary-row" aria-label="Aktualne warunki">
       <section class="current panel">
@@ -75,8 +98,10 @@
   </main>
   <script src="js/config.js"></script>
   <script src="js/time.js"></script>
+  <script src="js/location.js"></script>
   <script src="js/weather.js"></script>
   <script src="js/air-quality.js"></script>
+  <script src="js/geocoding.js"></script>
   <script src="js/cache.js"></script>
   <script src="js/app.js"></script>
 </body>

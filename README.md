@@ -19,8 +19,10 @@ config.json            Lokalizacja, jednostki i ustawienia odświeżania
 css/style.css          Układ E-Ink, priorytet 800 × 600
 js/config.js           Wczytanie i walidacja konfiguracji
 js/time.js             Parsowanie lokalnych timestampów API i reguły DST Warszawy
+js/location.js         Wspólny odczyt lokalizacji i jej lokalny zapis
 js/weather.js          Żądanie API pogody i mapowanie odpowiedzi
 js/air-quality.js      Żądanie API jakości powietrza i kategorie AQI
+js/geocoding.js        Wyszukiwanie przybliżonych lokalizacji w Open-Meteo
 js/cache.js            Niezależny mechanizm localStorage
 js/app.js              Inicjalizacja, odświeżanie i renderowanie
 tests/test-runner.html Prosty uruchamialny runner testów
@@ -35,14 +37,24 @@ Timestampy API są parsowane jako lokalny czas przekazanej strefy, niezależnie 
 
 - Prognoza: `https://api.open-meteo.com/v1/forecast` — current, hourly i daily, °C, km/h, hPa oraz skonfigurowana strefa czasowa.
 - Jakość powietrza: `https://air-quality-api.open-meteo.com/v1/air-quality` — European AQI, PM2.5 i PM10.
+- Geokodowanie: `https://geocoding-api.open-meteo.com/v1/search` — wyniki oparte na GeoNames.
 
 Odpowiedzi są niezależne: błąd jednego API nie blokuje drugiego. Każde żądanie ma limit czasu 15 sekund i kontrolę statusu HTTP.
 
-## Konfiguracja lokalizacji
+## Lokalizacja i prywatność
 
-Edytuj `location.name`, `latitude`, `longitude` i `timezone` w `config.json`. Współrzędne muszą mieścić się w zakresach szerokości −90…90 i długości −180…180. Ustawienia temperatury, wiatru i ciśnienia obsługują Celsius, km/h i hPa. Opcjonalne ustawienia otrzymują wartości domyślne podczas walidacji.
+Domyślną lokalizacją jest **Praga-Południe, Warszawa**. Współrzędne wskazują przybliżony punkt w centralnej części dzielnicy, w okolicy publicznego punktu orientacyjnego Rondo Wiatraczna; nie reprezentują adresu ani konkretnego budynku. Strefa czasowa to `Europe/Warsaw`. Współrzędne punktu orientacyjnego pochodzą z OpenStreetMap (© OpenStreetMap contributors, ODbL).
 
-Interfejs i komunikaty nie pokazują ani nie logują adresu. Współrzędne są przekazywane bezpośrednio do publicznego API, bez klucza.
+Aby ustawić lokalizację na urządzeniu:
+
+1. Otwórz **Lokalizacja** w nagłówku.
+2. Wpisz nazwę miejscowości lub adres w Polsce i wybierz **Wyszukaj**.
+3. Wybierz pasujący wynik. Pogoda i jakość powietrza zostaną odświeżone dla tych samych współrzędnych.
+4. Aby wrócić do ustawienia początkowego, wybierz **Przywróć Pragę-Południe**.
+
+Wpisany tekst jest wysyłany do Open-Meteo Geocoding API. Aplikacja nie zapisuje go w plikach projektu, `localStorage` ani komunikatach diagnostycznych; usługa zewnętrzna może przetwarzać zapytanie zgodnie z własnymi zasadami. Open-Meteo Geocoding opiera się na nazwach miejsc i kodach pocztowych, więc wynik może nie rozpoznawać numeru budynku ani dokładnego punktu adresowego. Interfejs oznacza wyniki jako przybliżone i nie deklaruje dokładności, której API nie gwarantuje.
+
+Po zatwierdzeniu aplikacja zapisuje lokalnie wyłącznie szerokość i długość geograficzną, bezpieczną nazwę administracyjną oraz źródło konfiguracji. Wyszukiwanie jest ograniczone do Polski; aplikacja używa strefy `Europe/Warsaw`. Cache pogody i jakości powietrza jest rozdzielony według współrzędnych, więc dane z poprzedniej lokalizacji nie są pokazywane jako bieżące dla nowej.
 
 ## Uruchomienie lokalne
 
@@ -66,10 +78,11 @@ Uruchom serwer HTTP jak wyżej i otwórz `/tests/test-runner.html` na jego origi
 
 ## Przegląd techniczny
 
-- Usunięto pole adresu z `config.json`; zachowano nazwę lokalizacji i współrzędne. Interfejs i logi nie wypisują adresu.
+- `config.json` zawiera przybliżoną lokalizację Pragi-Południe, bez pola adresu.
 - Ujednolicono parsowanie czasu API w `js/time.js`, bez użycia lokalnej strefy komputera. Testy obejmują początek i koniec DST w Warszawie, w tym dwie różne próbki lokalnej godziny 02:00.
 - Cache pogody i powietrza jest niezależny. Nieudana lub niekompletna odpowiedź nie zapisuje się nad poprawnym cache; uszkodzone wpisy są odrzucane.
-- Testy fallbacku XHR są mockowane w przeglądarce. Nie stanowią testu na przeglądarce Kindle ani na fizycznym urządzeniu.
+- Zmiana lokalizacji unieważnia widok poprzedniej lokalizacji, izoluje cache współrzędnymi i odrzuca spóźnione odpowiedzi poprzednich żądań.
+- Testy fallbacku XHR i geokodowania są mockowane w przeglądarce. Nie stanowią testu na przeglądarce Kindle ani na fizycznym urządzeniu.
 
 ## Wdrożenie i test na Kindle
 
@@ -82,5 +95,5 @@ Projekt jest przygotowany pod ekran 800 × 600, ale nie deklaruje testów na fiz
 - **Brak konfiguracji:** uruchom stronę przez HTTP(S), a nie `file://`; sprawdź dostępność `config.json`.
 - **Brak świeżych danych:** sprawdź połączenie, CORS/TLS przeglądarki i status Open-Meteo; poprzednie dane pokażą swój wiek.
 - **Cache niedostępny:** sprawdź, czy przeglądarka zezwala na `localStorage` dla strony.
-- **Prognoza pusta:** sprawdź współrzędne i strefę czasową w konfiguracji.
-- **Zmiana lokalizacji:** zmodyfikuj nazwę, współrzędne i strefę w `config.json`, a następnie odśwież stronę.
+- **Prognoza pusta:** sprawdź połączenie lub wybierz ponownie lokalizację w panelu.
+- **Wynik lokalizacji jest zbyt ogólny:** Open-Meteo może dopasować miejscowość zamiast adresu; aplikacja pokazuje wyniki jako przybliżone.

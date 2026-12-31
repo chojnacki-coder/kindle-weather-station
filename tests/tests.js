@@ -41,7 +41,10 @@
   function configFixture() {
     return {
       app: { name: "Test", version: "1.0" },
-      location: { name: "Test", latitude: 52.2, longitude: 21.0, timezone: "Europe/Warsaw" },
+      location: {
+        name: "Test", city: "Warszawa", country: "Polska",
+        latitude: 52.2, longitude: 21.0, timezone: "Europe/Warsaw"
+      },
       display: { temperature_unit: "celsius", wind_speed_unit: "kmh", pressure_unit: "hPa" },
       refresh: { interval_minutes: 30 },
       forecast: { days: 5, hourly_hours: 6 },
@@ -54,6 +57,410 @@
     return parts.year + "-" + String(parts.month).replace(/^(\d)$/, "0$1") +
       "-" + String(parts.day).replace(/^(\d)$/, "0$1") + "T" +
       String(parts.hour).replace(/^(\d)$/, "0$1") + ":00";
+  }
+
+  function storageFixture() {
+    var values = {};
+    return {
+      values: values,
+      getItem: function (key) {
+        return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
+      },
+      setItem: function (key, value) { values[key] = String(value); },
+      removeItem: function (key) { delete values[key]; }
+    };
+  }
+
+  function cachedWeather(temperature) {
+    var hourly = [];
+    var daily = [];
+    var i;
+    for (i = 0; i < 6; i += 1) {
+      hourly.push({
+        time: "2026-12-31T" + (12 + i) + ":00",
+        temperature: temperature + i,
+        precipitation_probability: 0,
+        description: "Test"
+      });
+    }
+    for (i = 0; i < 5; i += 1) {
+      daily.push({
+        date: "2026-12-" + (31 - i),
+        temperature_min: temperature - i,
+        temperature_max: temperature + i,
+        precipitation_probability: 0,
+        description: "Test"
+      });
+    }
+    return {
+      current: {
+        temperature: temperature, apparent_temperature: temperature,
+        humidity: 50, pressure: 1000, wind_speed: 4, wind_direction: 90,
+        wind_gusts: 8, cloud_cover: 20, description: "Test"
+      },
+      hourly: hourly,
+      daily: daily
+    };
+  }
+
+  function testLocationDefaultAndMissing() {
+    var config = configFixture();
+    var store = storageFixture();
+    var location = KWSLocation.create(store, config.location).getCurrent();
+    assert(location.source === "default", "missing saved location did not use default");
+    assert(location.latitude === config.location.latitude &&
+      location.longitude === config.location.longitude, "default coordinates were not used");
+    assert(location.name === "Test", "default name was not used");
+  }
+
+  function testLocationSaveAndRead() {
+    var store = storageFixture();
+    var locationStore = KWSLocation.create(store, configFixture().location);
+    var restartedStore;
+    var selected = {
+      latitude: 52.25, longitude: 21.1, name: "Mazowieckie, Polska"
+    };
+    assert(locationStore.save(selected, "geocoding"), "valid location was not saved");
+    assert(store.getItem("kws-v1-location-source") === "geocoding",
+      "location source was not saved");
+    assert(locationStore.getCurrent().latitude === selected.latitude &&
+      locationStore.getCurrent().longitude === selected.longitude,
+      "saved coordinates were not read");
+    assert(locationStore.getCurrent().name === selected.name,
+      "saved display name was not read");
+    restartedStore = KWSLocation.create(store, configFixture().location).getCurrent();
+    assert(restartedStore.latitude === selected.latitude &&
+      restartedStore.longitude === selected.longitude && restartedStore.source === "geocoding",
+      "saved location did not survive reinitialization");
+    assert(Object.keys(JSON.parse(store.getItem("kws-v1-location"))).length === 3,
+      "unexpected data was persisted with location coordinates");
+  }
+
+  function testCorruptLocationFallback() {
+    var store = storageFixture();
+    var fallback = configFixture().location;
+    store.setItem("kws-v1-location", "{");
+    store.setItem("kws-v1-location-source", "geocoding");
+    var current = KWSLocation.create(store, fallback).getCurrent();
+    assert(current.source === "default" && current.latitude === fallback.latitude &&
+      current.longitude === fallback.longitude, "corrupt saved location did not fall back");
+  }
+
+  function testGeocodingSuccess() {
+    var oldFetch = window.fetch;
+    var capturedUrl = "";
+    window.fetch = function (url) {
+      capturedUrl = url;
+      return Promise.resolve({
+        ok: true,
+        json: function () {
+          return Promise.resolve({
+            results: [{
+              name: "Łódź", latitude: 51.7592, longitude: 19.456,
+              admin1: "Łódzkie", country: "Polska"
+            }]
+          });
+        }
+      });
+    };
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search("Łódź", function (error, results) {
+        window.fetch = oldFetch;
+        try {
+          assert(!error && results.length === 1, "geocoding result was not returned");
+          assert(capturedUrl.indexOf("%C5%81%C3%B3d%C5%BA") !== -1,
+            "Polish characters were not URL-encoded");
+          assert(capturedUrl.indexOf("countryCode=PL") !== -1,
+            "geocoding was not restricted to Poland");
+          assert(results[0].latitude === 51.7592, "geocoding coordinates were not mapped");
+          resolve();
+        } catch (testError) { reject(testError); }
+      });
+    });
+  }
+
+  function testGeocodingNoResults() {
+    var oldFetch = window.fetch;
+    window.fetch = function () {
+      return Promise.resolve({ ok: true, json: function () {
+        return Promise.resolve({ results: [] });
+      } });
+    };
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search("Nieznane miejsce", function (error, results) {
+        window.fetch = oldFetch;
+        if (!error && results.length === 0) {
+          resolve();
+        } else {
+          reject(new Error("empty geocoding response was not handled"));
+        }
+      });
+    });
+  }
+
+  function testGeocodingMultipleResults() {
+    var oldFetch = window.fetch;
+    window.fetch = function () {
+      return Promise.resolve({ ok: true, json: function () {
+        return Promise.resolve({
+          results: [
+            { name: "Warszawa", latitude: 52.23, longitude: 21.0, country: "Polska" },
+            { name: "Warszawa", latitude: 52.24, longitude: 21.1, country: "Polska" },
+            { name: "Błędny wynik", latitude: 200, longitude: 0 }
+          ]
+        });
+      } });
+    };
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search("Warszawa", function (error, results) {
+        window.fetch = oldFetch;
+        if (!error && results.length === 2) {
+          resolve();
+        } else {
+          reject(new Error("multiple geocoding results were not selectable"));
+        }
+      });
+    });
+  }
+
+  function testGeocodingDuplicateRequest() {
+    var oldFetch = window.fetch;
+    var calls = 0;
+    var resolveFetch;
+    var duplicateError = null;
+    window.fetch = function () {
+      calls += 1;
+      return new Promise(function (resolve) { resolveFetch = resolve; });
+    };
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search("Warszawa", function (error) {
+        window.fetch = oldFetch;
+        if (error || calls !== 1 || !duplicateError) {
+          reject(new Error("duplicate geocoding request was sent"));
+        } else {
+          resolve();
+        }
+      });
+      KWSGeocoding.search("Warszawa", function (error) {
+        duplicateError = error;
+      });
+      resolveFetch({
+        ok: true,
+        json: function () { return Promise.resolve({ results: [] }); }
+      });
+    });
+  }
+
+  function testGeocodingNetworkError() {
+    var oldFetch = window.fetch;
+    window.fetch = function () { return Promise.reject(new Error("network down")); };
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search("Warszawa", function (error) {
+        window.fetch = oldFetch;
+        if (error) { resolve(); } else { reject(new Error("geocoding network error was hidden")); }
+      });
+    });
+  }
+
+  function testGeocodingHttpError() {
+    var oldFetch = window.fetch;
+    window.fetch = function () {
+      return Promise.resolve({ ok: false, status: 400 });
+    };
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search("Warszawa", function (error) {
+        window.fetch = oldFetch;
+        if (error) { resolve(); } else { reject(new Error("geocoding HTTP error was hidden")); }
+      });
+    });
+  }
+
+  function testGeocodingTimeout() {
+    var oldFetch = window.fetch;
+    var oldSetTimeout = window.setTimeout;
+    var oldClearTimeout = window.clearTimeout;
+    var fetchCalled = false;
+    window.fetch = function () {
+      fetchCalled = true;
+      return new Promise(function () {});
+    };
+    window.setTimeout = function (callback) {
+      callback();
+      return 1;
+    };
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search("Warszawa", function (error) {
+        window.fetch = oldFetch;
+        window.setTimeout = oldSetTimeout;
+        window.clearTimeout = oldClearTimeout;
+        if (error && !fetchCalled) {
+          resolve();
+        } else {
+          reject(new Error("geocoding timeout was not enforced"));
+        }
+      });
+    });
+  }
+
+  function testGeocodingXhrFallback() {
+    var oldFetch = window.fetch;
+    var oldXhr = window.XMLHttpRequest;
+    function MockXhr() {}
+    MockXhr.prototype.open = function (method, url) { this.url = url; };
+    MockXhr.prototype.send = function () {
+      this.status = 200;
+      this.readyState = 4;
+      this.responseText = JSON.stringify({
+        results: [{ name: "Warszawa", latitude: 52.23, longitude: 21.0 }]
+      });
+      this.onreadystatechange();
+    };
+    window.fetch = null;
+    window.XMLHttpRequest = MockXhr;
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search("Warszawa", function (error, results) {
+        window.fetch = oldFetch;
+        window.XMLHttpRequest = oldXhr;
+        if (!error && results.length === 1) {
+          resolve();
+        } else {
+          reject(new Error("geocoding XHR fallback failed"));
+        }
+      });
+    });
+  }
+
+  function testLocationResetAndCacheScope() {
+    var store = storageFixture();
+    var defaultLocation = configFixture().location;
+    var locationStore = KWSLocation.create(store, defaultLocation);
+    var custom = {
+      latitude: 52.25, longitude: 21.1, name: "Mazowieckie, Polska"
+    };
+    assert(locationStore.save(custom, "geocoding"), "custom location could not be saved");
+    assert(locationStore.cacheName("weather", custom) !==
+      locationStore.cacheName("weather", defaultLocation),
+      "different locations share the same weather cache key");
+    assert(locationStore.cacheName("air", custom) !==
+      locationStore.cacheName("air", defaultLocation),
+      "different locations share the same air cache key");
+    assert(locationStore.reset(), "location reset failed");
+    assert(locationStore.getCurrent().source === "default",
+      "reset did not return to default location");
+    assert(store.getItem("kws-v1-location") === null &&
+      store.getItem("kws-v1-location-source") === null,
+      "reset did not remove the custom location");
+  }
+
+  function testLocationPrivacy() {
+    var oldFetch = window.fetch;
+    var oldLog = window.console.log;
+    var oldWarn = window.console.warn;
+    var oldError = window.console.error;
+    var storage = storageFixture();
+    var locationStore = KWSLocation.create(storage, configFixture().location);
+    var query = "Warszawa centrum";
+    var logCalls = 0;
+    window.console.log = function () { logCalls += 1; };
+    window.console.warn = function () { logCalls += 1; };
+    window.console.error = function () { logCalls += 1; };
+    window.fetch = function () {
+      return Promise.resolve({ ok: false, status: 503 });
+    };
+    return new Promise(function (resolve, reject) {
+      KWSGeocoding.search(query, function (error) {
+        var saved;
+        window.fetch = oldFetch;
+        window.console.log = oldLog;
+        window.console.warn = oldWarn;
+        window.console.error = oldError;
+        try {
+          assert(error && error.message.indexOf(query) === -1,
+            "geocoding diagnostic included the submitted query");
+          assert(logCalls === 0, "geocoding wrote a diagnostic to the console");
+          assert(locationStore.save({
+            latitude: 52.25, longitude: 21.1, name: "Mazowieckie, Polska"
+          }, "geocoding"), "privacy fixture location could not be saved");
+          saved = JSON.stringify(storage.values);
+          assert(saved.indexOf(query) === -1, "submitted query was persisted");
+          resolve();
+        } catch (testError) { reject(testError); }
+      });
+    });
+  }
+
+  function testLocationAppRefreshAndCache() {
+    var originalWeather = KWSWeather.getData;
+    var originalAir = KWSAirQuality.getData;
+    var originalLoad = KWSConfig.load;
+    var storage = storageFixture();
+    var config = configFixture();
+    var defaultLocation;
+    var locationStore;
+    var cache;
+    var weatherRequests = [];
+    var airRequests = [];
+    var custom = {
+      latitude: 52.26, longitude: 21.12, name: "Mazowieckie, Polska"
+    };
+    var oldWeather = cachedWeather(11);
+    var oldAir = { european_aqi: 22, category: "Zadowalająca", pm2_5: 5, pm10: 10 };
+    config.location.name = "Praga-Południe";
+    config.location.latitude = 52.244562;
+    config.location.longitude = 21.083991;
+    config.refresh.interval_minutes = 1440;
+    defaultLocation = config.location;
+    locationStore = KWSLocation.create(storage, defaultLocation);
+    cache = KWSCache.create(storage, "kws-v1-");
+    cache.save(locationStore.cacheName("weather", defaultLocation), oldWeather, 1000);
+    cache.save(locationStore.cacheName("air", defaultLocation), oldAir, 1000);
+    KWSWeather.getData = function (requestConfig, callback) {
+      weatherRequests.push({ config: requestConfig, callback: callback });
+    };
+    KWSAirQuality.getData = function (requestConfig, callback) {
+      airRequests.push({ config: requestConfig, callback: callback });
+    };
+    KWSConfig.load = function (callback) {
+      callback(null, KWSConfig.validate(config));
+    };
+    try {
+      KWSApp.initialize(config, storage);
+      assert(document.getElementById("temperature").textContent === "11°",
+        "default-location cache was not loaded");
+      assert(weatherRequests.length === 1 && airRequests.length === 1,
+        "startup did not refresh both APIs");
+      assert(KWSApp.selectLocation(custom), "custom location selection failed");
+      assert(weatherRequests.length === 2 && airRequests.length === 2,
+        "location change did not refresh both APIs");
+      assert(weatherRequests[1].config.location.latitude === custom.latitude &&
+        weatherRequests[1].config.location.longitude === custom.longitude &&
+        airRequests[1].config.location.latitude === custom.latitude &&
+        airRequests[1].config.location.longitude === custom.longitude,
+        "weather and air quality did not use the same new coordinates");
+      weatherRequests[0].callback(null, cachedWeather(99));
+      airRequests[0].callback(null, {
+        european_aqi: 99, category: "Test", pm2_5: 9, pm10: 19
+      });
+      assert(document.getElementById("temperature").textContent === "—",
+        "old-location response or cache was shown for the new location");
+      weatherRequests[1].callback(new Error("offline"));
+      airRequests[1].callback(new Error("offline"));
+      assert(document.getElementById("aqi-category").textContent === "Dane niedostępne",
+        "new location incorrectly retained old air-quality cache");
+      assert(KWSApp.resetLocation(), "app-level location reset failed");
+      assert(weatherRequests.length === 3 && airRequests.length === 3,
+        "reset did not refresh both APIs");
+      assert(weatherRequests[2].config.location.latitude === defaultLocation.latitude &&
+        airRequests[2].config.location.longitude === defaultLocation.longitude,
+        "reset did not use the shared default coordinates");
+      weatherRequests[2].callback(new Error("offline"));
+      airRequests[2].callback(new Error("offline"));
+      return true;
+    } finally {
+      KWSWeather.getData = originalWeather;
+      KWSAirQuality.getData = originalAir;
+      KWSConfig.load = originalLoad;
+    }
   }
 
   function testApiSuccess() {
@@ -306,7 +713,10 @@
         try {
           assert(request.status === 200, "dashboard HTML could not be loaded");
           var requiredIds = [
-            "location-name", "date", "clock", "last-update", "temperature",
+            "location-name", "location-settings-toggle", "location-settings",
+            "location-current", "location-query", "location-search-button",
+            "location-reset-button", "location-message", "location-results",
+            "date", "clock", "last-update", "temperature",
             "feels-like", "condition", "humidity", "pressure", "wind-speed",
             "wind-direction", "wind-gusts", "cloud-cover", "hourly-list",
             "daily-list", "aqi-value", "aqi-category", "pm25-value", "pm10-value",
@@ -339,8 +749,15 @@
         try {
           result = KWSConfig.validate(JSON.parse(request.responseText));
           assert(result.valid, "project config did not validate");
-          assert(result.config.location.latitude === 52.2401 &&
-            result.config.location.longitude === 21.080677, "configured coordinates changed");
+          assert(result.config.location.name === "Praga-Południe" &&
+            result.config.location.city === "Warszawa" &&
+            result.config.location.country === "Polska" &&
+            result.config.location.latitude === 52.244562 &&
+            result.config.location.longitude === 21.083991 &&
+            result.config.location.approximate, "approximate default location is invalid");
+          assert(!Object.prototype.hasOwnProperty.call(
+            JSON.parse(request.responseText).location, "address"
+          ), "configuration contains an address field");
           resolve();
         } catch (error) { reject(error); }
       };
@@ -396,6 +813,20 @@
         return true;
       }
     },
+    { name: "Domyślna lokalizacja i brak zapisu", run: testLocationDefaultAndMissing },
+    { name: "Zapis i odczyt wybranej lokalizacji", run: testLocationSaveAndRead },
+    { name: "Uszkodzony zapis wraca do domyślnej lokalizacji", run: testCorruptLocationFallback },
+    { name: "Geokodowanie z polskimi znakami (mock API)", run: testGeocodingSuccess },
+    { name: "Geokodowanie bez wyników", run: testGeocodingNoResults },
+    { name: "Wybór spośród wielu wyników geokodowania", run: testGeocodingMultipleResults },
+    { name: "Blokada zduplikowanego żądania geokodowania", run: testGeocodingDuplicateRequest },
+    { name: "Błąd sieci geokodowania", run: testGeocodingNetworkError },
+    { name: "Błąd HTTP geokodowania", run: testGeocodingHttpError },
+    { name: "Timeout geokodowania", run: testGeocodingTimeout },
+    { name: "Fallback XMLHttpRequest geokodowania", run: testGeocodingXhrFallback },
+    { name: "Reset lokalizacji i rozdzielenie cache", run: testLocationResetAndCacheScope },
+    { name: "Prywatność zapytania i komunikatów diagnostycznych", run: testLocationPrivacy },
+    { name: "Zmiana lokalizacji odświeża oba API i izoluje cache", run: testLocationAppRefreshAndCache },
     {
       name: "Czas API niezależny od strefy hosta i DST Warszawy",
       run: function () {
