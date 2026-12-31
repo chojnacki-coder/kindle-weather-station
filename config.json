@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "Kindle Weather Station",
+    "version": "1.0.0",
+    "language": "pl"
+  },
+  "location": {
+    "name": "Warszawa – Praga-Południe",
+    "address": "Spalinowa 9, 04-058 Warszawa",
+    "latitude": 52.240100,
+    "longitude": 21.080677,
+    "timezone": "Europe/Warsaw",
+    "coordinates_verified": false
+  },
+  "display": {
+    "width": 800,
+    "height": 600,
+    "orientation": "landscape",
+    "temperature_unit": "celsius",
+    "wind_speed_unit": "kmh",
+    "pressure_unit": "hPa"
+  },
+  "refresh": {
+    "interval_minutes": 30
+  },
+  "forecast": {
+    "days": 5,
+    "hourly_hours": 6
+  },
+  "air_quality": {
+    "enabled": true,
+    "index": "european_aqi",
+    "pollutants": [
+      "pm2_5",
+      "pm10"
+    ]
+  }
+}
