@@ -704,6 +704,16 @@
     assert(cache.read("invalid-time") === null, "invalid cache timestamp was accepted");
   }
 
+  function testWeatherSymbols() {
+    assert(KWSApp.weatherSymbol(0, 1) === "☀", "day clear icon incorrect");
+    assert(KWSApp.weatherSymbol(0, 0) === "☾", "night clear icon incorrect");
+    assert(KWSApp.weatherSymbol(3, 1) === "☁", "overcast icon incorrect");
+    assert(KWSApp.weatherSymbol(61, 1) === "☂", "rain icon incorrect");
+    assert(KWSApp.weatherSymbol(71, 1) === "❄", "snow icon incorrect");
+    assert(KWSApp.weatherSymbol(95, 1) === "⚡", "thunderstorm icon incorrect");
+    assert(KWSApp.weatherSymbol(777, 1) === "·", "unknown code fallback incorrect");
+  }
+
   function testDashboardMarkup() {
     return new Promise(function (resolve, reject) {
       var request = new XMLHttpRequest();
@@ -716,7 +726,7 @@
             "location-name", "location-settings-toggle", "location-settings",
             "location-current", "location-query", "location-search-button",
             "location-reset-button", "location-message", "location-results",
-            "date", "clock", "last-update", "temperature",
+            "date", "clock", "last-update", "temperature", "current-weather-icon",
             "feels-like", "condition", "humidity", "pressure", "wind-speed",
             "wind-direction", "wind-gusts", "cloud-cover", "hourly-list",
             "daily-list", "aqi-value", "aqi-category", "pm25-value", "pm10-value",
@@ -1011,6 +1021,7 @@
         return true;
       }
     },
+    { name: "Mapowanie monochromatycznych ikon pogody", run: testWeatherSymbols },
     { name: "Obecność sekcji dashboardu", run: testDashboardMarkup }
   ];
 
