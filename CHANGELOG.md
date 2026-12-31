@@ -18,6 +18,12 @@
 - Rozszerzono testy o błędy sieciowe, timeouty, mock fallbacku XMLHttpRequest, brakujące pomiary i przejścia DST.
 - Dodano lokalny serwer testowy PowerShell dla Windows bez Pythona.
 
+## Ikony pogody
+
+- Dodano monochromatyczne symbole aktualnych warunków oraz prognozy godzinowej i pięciodniowej.
+- Rozróżniono słońce i księżyc dla pogodnej pogody w prognozie godzinowej na podstawie flagi dnia/nocy z API.
+- Dodano test mapowania kodów pogodowych na symbole.
+
 ## Konfiguracja lokalizacji
 
 - Zmieniono lokalizację domyślną na przybliżony punkt Pragi-Południe w Warszawie.
