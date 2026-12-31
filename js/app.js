@@ -158,11 +158,17 @@
       renderDaily(data.daily || []);
       text("sunrise", data.daily && data.daily.length ? formatTime(data.daily[0].sunrise) : "—");
       text("sunset", data.daily && data.daily.length ? formatTime(data.daily[0].sunset) : "—");
-      statusParts.push(weatherState.error ? "Pogoda: offline/cache" : "Pogoda: online");
+      if (weatherState.cached) {
+        statusParts.push(refreshing ?
+          "Pogoda: cache (odświeżanie)" : "Pogoda: cache (offline)");
+      } else {
+        statusParts.push("Pogoda: online");
+      }
     } else {
       text("temperature", "—");
       text("feels-like", "—");
-      text("condition", "Pobieranie danych");
+      text("condition", refreshing ? "Pobieranie pogody…" :
+        (weatherState.error ? "Dane pogodowe niedostępne" : "Brak danych pogodowych"));
       text("current-weather-icon", "·");
       text("humidity", "—");
       text("pressure", "—");
@@ -174,7 +180,8 @@
       renderDaily([]);
       text("sunrise", "—");
       text("sunset", "—");
-      statusParts.push("Pogoda: brak danych");
+      statusParts.push(refreshing ? "Pogoda: pobieranie" :
+        (weatherState.error ? "Pogoda: błąd pobierania" : "Pogoda: brak danych"));
     }
 
     if (config.air_quality.enabled && airState.data) {
@@ -277,6 +284,7 @@
     text("refresh-message", "Aktualizuję dane…");
     refreshButton = byId("refresh-button");
     if (refreshButton) { refreshButton.disabled = true; }
+    render();
 
     function completeOne() {
       if (revision !== locationRevision) { return; }

@@ -427,6 +427,9 @@
       KWSApp.initialize(config, storage);
       assert(document.getElementById("temperature").textContent === "11°",
         "default-location cache was not loaded");
+      assert(document.getElementById("connection-status").textContent.indexOf(
+        "Pogoda: cache (odświeżanie)") !== -1,
+        "cached weather was not distinguished while refreshing");
       assert(weatherRequests.length === 1 && airRequests.length === 1,
         "startup did not refresh both APIs");
       assert(KWSApp.selectLocation(custom), "custom location selection failed");
@@ -445,6 +448,12 @@
         "old-location response or cache was shown for the new location");
       weatherRequests[1].callback(new Error("offline"));
       airRequests[1].callback(new Error("offline"));
+      assert(document.getElementById("condition").textContent ===
+        "Dane pogodowe niedostępne",
+        "weather failure without cache was not shown clearly");
+      assert(document.getElementById("connection-status").textContent.indexOf(
+        "Pogoda: błąd pobierania") !== -1,
+        "weather failure status was not shown");
       assert(document.getElementById("aqi-category").textContent === "Dane niedostępne",
         "new location incorrectly retained old air-quality cache");
       assert(KWSApp.resetLocation(), "app-level location reset failed");
@@ -460,6 +469,73 @@
       KWSWeather.getData = originalWeather;
       KWSAirQuality.getData = originalAir;
       KWSConfig.load = originalLoad;
+    }
+  }
+
+  function testWeatherDisplayStates() {
+    var originalWeather = KWSWeather.getData;
+    var originalAir = KWSAirQuality.getData;
+    var storage = storageFixture();
+    var config = configFixture();
+    var cachedStorage;
+    var cachedConfig;
+    var cachedLocation;
+    var weatherRequests = [];
+    var airRequests = [];
+    config.refresh.interval_minutes = 1440;
+    KWSWeather.getData = function (requestConfig, callback) {
+      weatherRequests.push(callback);
+    };
+    KWSAirQuality.getData = function (requestConfig, callback) {
+      airRequests.push(callback);
+    };
+    try {
+      KWSApp.initialize(config, storage);
+      assert(document.getElementById("condition").textContent === "Pobieranie pogody…",
+        "loading state was not shown");
+      assert(document.getElementById("connection-status").textContent.indexOf(
+        "Pogoda: pobieranie") !== -1,
+        "loading status was not shown");
+      weatherRequests[0](new Error("offline"));
+      airRequests[0](new Error("offline"));
+      assert(document.getElementById("condition").textContent ===
+        "Dane pogodowe niedostępne",
+        "failed weather request was not distinguished from loading");
+
+      KWSApp.refresh();
+      assert(document.getElementById("condition").textContent === "Pobieranie pogody…",
+        "retry did not return to the loading state");
+      weatherRequests[1](null, cachedWeather(7));
+      airRequests[1](null, {
+        european_aqi: 22, category: "Zadowalająca", pm2_5: 5, pm10: 10
+      });
+      assert(document.getElementById("connection-status").textContent.indexOf(
+        "Pogoda: online") !== -1,
+        "successfully loaded weather was not distinguished");
+
+      cachedStorage = storageFixture();
+      cachedConfig = configFixture();
+      cachedLocation = KWSLocation.create(cachedStorage, cachedConfig.location).getCurrent();
+      KWSCache.create(cachedStorage, "kws-v1-").save(
+        KWSLocation.create(cachedStorage, cachedConfig.location).cacheName(
+          "weather", cachedLocation
+        ),
+        cachedWeather(9),
+        new Date().getTime()
+      );
+      KWSApp.initialize(cachedConfig, cachedStorage);
+      assert(document.getElementById("connection-status").textContent.indexOf(
+        "Pogoda: cache (odświeżanie)") !== -1,
+        "cached data was not identified during refresh");
+      weatherRequests[2](new Error("offline"));
+      airRequests[2](new Error("offline"));
+      assert(document.getElementById("connection-status").textContent.indexOf(
+        "Pogoda: cache (offline)") !== -1,
+        "cached data was not identified after refresh failure");
+      return true;
+    } finally {
+      KWSWeather.getData = originalWeather;
+      KWSAirQuality.getData = originalAir;
     }
   }
 
@@ -762,8 +838,10 @@
           assert(result.config.location.name === "Praga-Południe" &&
             result.config.location.city === "Warszawa" &&
             result.config.location.country === "Polska" &&
-            result.config.location.latitude === 52.244562 &&
-            result.config.location.longitude === 21.083991 &&
+            result.config.location.latitude > 52.23 &&
+            result.config.location.latitude < 52.24 &&
+            result.config.location.longitude > 21.07 &&
+            result.config.location.longitude < 21.08 &&
             result.config.location.approximate, "approximate default location is invalid");
           assert(!Object.prototype.hasOwnProperty.call(
             JSON.parse(request.responseText).location, "address"
@@ -776,7 +854,102 @@
     });
   }
 
+  function testLocalConfig() {
+    var originalConfig = window.KWS_LOCAL_CONFIG;
+    var originalFetch = window.fetch;
+    var originalXhr = window.XMLHttpRequest;
+    var fetchCalls = 0;
+    var xhrCalls = 0;
+    window.KWS_LOCAL_CONFIG = configFixture();
+    window.fetch = function () {
+      fetchCalls += 1;
+      throw new Error("local configuration should not use fetch");
+    };
+    window.XMLHttpRequest = function () {
+      xhrCalls += 1;
+      throw new Error("local configuration should not use XMLHttpRequest");
+    };
+    return new Promise(function (resolve, reject) {
+      KWSConfig.load(function (error, result) {
+        window.KWS_LOCAL_CONFIG = originalConfig;
+        window.fetch = originalFetch;
+        window.XMLHttpRequest = originalXhr;
+        try {
+          assert(!error && result && result.valid,
+            "local configuration did not validate");
+          assert(result.config.location.name === "Test",
+            "local configuration was not used");
+          assert(fetchCalls === 0 && xhrCalls === 0,
+            "local configuration used a network request");
+          resolve();
+        } catch (testError) { reject(testError); }
+      });
+    });
+  }
+
+  function testInvalidLocalConfig() {
+    var originalConfig = window.KWS_LOCAL_CONFIG;
+    var originalFetch = window.fetch;
+    var originalXhr = window.XMLHttpRequest;
+    var invalidConfig = configFixture();
+    var fetchCalls = 0;
+    var xhrCalls = 0;
+    invalidConfig.location.latitude = 91;
+    window.KWS_LOCAL_CONFIG = invalidConfig;
+    window.fetch = function () {
+      fetchCalls += 1;
+      throw new Error("invalid local configuration must not fall back to fetch");
+    };
+    window.XMLHttpRequest = function () {
+      xhrCalls += 1;
+      throw new Error("invalid local configuration must not fall back to XMLHttpRequest");
+    };
+    return new Promise(function (resolve, reject) {
+      KWSConfig.load(function (error, result) {
+        window.KWS_LOCAL_CONFIG = originalConfig;
+        window.fetch = originalFetch;
+        window.XMLHttpRequest = originalXhr;
+        try {
+          assert(!error && result && !result.valid,
+            "invalid local configuration was accepted");
+          assert(fetchCalls === 0 && xhrCalls === 0,
+            "invalid local configuration fell back to a network request");
+          resolve();
+        } catch (testError) { reject(testError); }
+      });
+    });
+  }
+
+  function testConfigJsonFetchFallback() {
+    var originalConfig = window.KWS_LOCAL_CONFIG;
+    var originalFetch = window.fetch;
+    var requestedUrl = null;
+    window.KWS_LOCAL_CONFIG = undefined;
+    if (typeof originalFetch !== "function") {
+      window.KWS_LOCAL_CONFIG = originalConfig;
+      return Promise.reject(new Error("fetch is required for the JSON fallback test"));
+    }
+    window.fetch = function (url) {
+      requestedUrl = url;
+      return originalFetch("../config.json");
+    };
+    return new Promise(function (resolve, reject) {
+      KWSConfig.load(function (error, result) {
+        window.KWS_LOCAL_CONFIG = originalConfig;
+        window.fetch = originalFetch;
+        try {
+          assert(!error && result && result.valid,
+            "config.json fetch fallback did not validate");
+          assert(requestedUrl === "config.json",
+            "config.json fallback requested an unexpected URL");
+          resolve();
+        } catch (testError) { reject(testError); }
+      });
+    });
+  }
+
   function testConfigXhrFallback() {
+    var originalConfig = window.KWS_LOCAL_CONFIG;
     var oldFetch = window.fetch;
     var oldXhr = window.XMLHttpRequest;
     function MockXhr() {}
@@ -787,10 +960,12 @@
       this.responseText = JSON.stringify(configFixture());
       this.onreadystatechange();
     };
+    window.KWS_LOCAL_CONFIG = undefined;
     window.fetch = null;
     window.XMLHttpRequest = MockXhr;
     return new Promise(function (resolve, reject) {
       KWSConfig.load(function (error, result) {
+        window.KWS_LOCAL_CONFIG = originalConfig;
         window.fetch = oldFetch;
         window.XMLHttpRequest = oldXhr;
         if (error || !result || !result.valid) {
@@ -837,6 +1012,7 @@
     { name: "Reset lokalizacji i rozdzielenie cache", run: testLocationResetAndCacheScope },
     { name: "Prywatność zapytania i komunikatów diagnostycznych", run: testLocationPrivacy },
     { name: "Zmiana lokalizacji odświeża oba API i izoluje cache", run: testLocationAppRefreshAndCache },
+    { name: "Stany ładowania, błędu i poprawnej pogody", run: testWeatherDisplayStates },
     {
       name: "Czas API niezależny od strefy hosta i DST Warszawy",
       run: function () {
@@ -908,7 +1084,10 @@
         return true;
       }
     },
+    { name: "Konfiguracja lokalna bez fetch i XMLHttpRequest", run: testLocalConfig },
+    { name: "Błędna konfiguracja lokalna nie używa fallbacku", run: testInvalidLocalConfig },
     { name: "Odczyt config.json i zachowanie współrzędnych", run: testConfigFile },
+    { name: "Fallback fetch do config.json", run: testConfigJsonFetchFallback },
     { name: "Fallback XMLHttpRequest konfiguracji", run: testConfigXhrFallback },
     {
       name: "Mapowanie pogody, prognoz i brakujących danych",

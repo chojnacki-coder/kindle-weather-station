@@ -1,0 +1,12 @@
+{
+  "minVersion": 1,
+  "manifestVersion": 2,
+  "appVersion": "0.1.0",
+  "waf": false,
+  "id": "pl.kindle.weather",
+  "name": "Kindle Weather Station",
+  "author": "Kindle Weather Station",
+  "description": "Lokalny dashboard pogody dla Kindle",
+  "icon": "icon.svg",
+  "entrypoint": "index.html"
+}

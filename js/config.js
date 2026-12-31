@@ -123,6 +123,12 @@
 
   function load(callback) {
     var request;
+    if (typeof root.KWS_LOCAL_CONFIG !== "undefined") {
+      root.setTimeout(function () {
+        callback(null, validate(root.KWS_LOCAL_CONFIG));
+      }, 0);
+      return;
+    }
     if (typeof root.fetch === "function") {
       root.fetch("config.json").then(function (response) {
         if (!response.ok) {

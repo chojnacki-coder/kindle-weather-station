@@ -1,10 +1,14 @@
+param(
+  [ValidateRange(1, 65535)]
+  [int]$Port = 8766
+)
+
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $rootPrefix = $root.TrimEnd([System.IO.Path]::DirectorySeparatorChar) +
   [System.IO.Path]::DirectorySeparatorChar
 $listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add("http://127.0.0.1:8765/")
-$listener.Start()
-Write-Host "Serving $root at http://127.0.0.1:8765/"
+$listener.Prefixes.Add("http://127.0.0.1:$Port/")
+$started = $false
 
 $contentTypes = @{
   ".html" = "text/html; charset=utf-8"
@@ -14,6 +18,11 @@ $contentTypes = @{
 }
 
 try {
+  $ErrorActionPreference = "Stop"
+  $listener.Start()
+  $started = $true
+  Write-Host "Serving $root at http://127.0.0.1:$Port/"
+
   while ($listener.IsListening) {
     $context = $listener.GetContext()
     $relative = [Uri]::UnescapeDataString($context.Request.Url.AbsolutePath.TrimStart("/"))
@@ -41,6 +50,8 @@ try {
     $context.Response.Close()
   }
 } finally {
-  $listener.Stop()
+  if ($started) {
+    $listener.Stop()
+  }
   $listener.Close()
 }

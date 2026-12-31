@@ -1,22 +1,21 @@
 {
   "app": {
     "name": "Kindle Weather Station",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "language": "pl"
   },
   "location": {
     "name": "Praga-Południe",
     "city": "Warszawa",
     "country": "Polska",
-    "latitude": 52.244562,
-    "longitude": 21.083991,
+    "latitude": 52.237,
+    "longitude": 21.071,
     "timezone": "Europe/Warsaw",
     "approximate": true
   },
   "display": {
-    "width": 800,
-    "height": 600,
-    "orientation": "landscape",
+    "width": 600,
+    "height": 800,
     "temperature_unit": "celsius",
     "wind_speed_unit": "kmh",
     "pressure_unit": "hPa"
