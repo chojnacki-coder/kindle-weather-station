@@ -26,7 +26,8 @@
         raw.location.longitude < -180 || raw.location.longitude > 180) {
       errors.push("Longitude must be a number between -180 and 180.");
     }
-    if (!raw.location || !raw.location.timezone) {
+    if (!raw.location || typeof raw.location.timezone !== "string" ||
+        !raw.location.timezone.replace(/^\s+|\s+$/g, "")) {
       errors.push("A timezone is required.");
     }
     if (raw.display) {

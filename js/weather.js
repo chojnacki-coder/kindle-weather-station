@@ -28,43 +28,54 @@
   }
 
   function parseLocalTime(value) {
-    var match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value || "");
-    if (!match) {
-      return null;
-    }
-    return new Date(
-      parseInt(match[1], 10), parseInt(match[2], 10) - 1,
-      parseInt(match[3], 10), parseInt(match[4], 10), parseInt(match[5], 10)
-    ).getTime();
+    return root.KWSApiTime.wallEpoch(value);
   }
 
-  function mapData(raw, hoursCount, daysCount, now) {
+  function mapData(raw, hoursCount, daysCount, now, timezone) {
     var current;
     var hourly;
     var daily;
-    var start = 0;
+    var start = -1;
     var currentTime;
     var hourlyItems = [];
     var dailyItems = [];
     var i;
     var code;
+    var hourlyTimestamps;
+    var currentTimezone;
 
     if (!raw || !raw.current || !raw.hourly || !raw.daily ||
-        !raw.hourly.time || !raw.daily.time ||
+        Object.prototype.toString.call(raw.hourly.time) !== "[object Array]" ||
+        Object.prototype.toString.call(raw.daily.time) !== "[object Array]" ||
         numberOrNull(raw.current.temperature_2m) === null) {
       throw new Error("Weather API returned incomplete data.");
     }
     current = raw.current;
     hourly = raw.hourly;
     daily = raw.daily;
-    currentTime = parseLocalTime(current.time);
-    if (currentTime !== null) {
-      for (i = 0; i < hourly.time.length; i += 1) {
-        if (parseLocalTime(hourly.time[i]) >= currentTime) {
-          start = i;
-          break;
-        }
+    currentTimezone = timezone || raw.timezone;
+    currentTime = root.KWSApiTime.parseLocal(
+      current.time, currentTimezone, raw.utc_offset_seconds, null, true
+    );
+    if (currentTime === null) {
+      throw new Error("Weather API returned an invalid current time.");
+    }
+    hourlyTimestamps = root.KWSApiTime.parseSeries(
+      hourly.time, currentTimezone, raw.utc_offset_seconds
+    );
+    for (i = 0; i < hourlyTimestamps.length; i += 1) {
+      if (hourlyTimestamps[i] === null) {
+        throw new Error("Weather API returned an invalid hourly time.");
       }
+    }
+    for (i = 0; i < hourly.time.length; i += 1) {
+      if (hourlyTimestamps[i] !== null && hourlyTimestamps[i] >= currentTime) {
+        start = i;
+        break;
+      }
+    }
+    if (start < 0) {
+      throw new Error("Weather API returned no hourly forecast after current time.");
     }
     for (i = start; i < hourly.time.length && hourlyItems.length < hoursCount; i += 1) {
       code = numberOrNull(hourly.weather_code && hourly.weather_code[i]);
@@ -86,6 +97,9 @@
       throw new Error("Weather API returned fewer hourly forecast entries than requested.");
     }
     for (i = 0; i < daily.time.length && dailyItems.length < daysCount; i += 1) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(daily.time[i] || "")) {
+        throw new Error("Weather API returned an invalid daily date.");
+      }
       code = numberOrNull(daily.weather_code && daily.weather_code[i]);
       dailyItems.push({
         date: daily.time[i],
@@ -126,6 +140,7 @@
       hourly: hourlyItems,
       daily: dailyItems,
       utc_offset_seconds: numberOrNull(raw.utc_offset_seconds),
+      timezone: currentTimezone || null,
       updated_at: now || new Date().getTime()
     };
   }
@@ -188,7 +203,10 @@
     request(url, function (error, raw) {
       if (error) { callback(error); return; }
       try {
-        callback(null, mapData(raw, config.forecast.hourly_hours, config.forecast.days));
+        callback(null, mapData(
+          raw, config.forecast.hourly_hours, config.forecast.days, null,
+          config.location.timezone
+        ));
       } catch (mappingError) {
         callback(mappingError);
       }

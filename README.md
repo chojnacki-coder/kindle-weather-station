@@ -18,6 +18,7 @@ index.html             Dashboard i kolejność ładowania skryptów
 config.json            Lokalizacja, jednostki i ustawienia odświeżania
 css/style.css          Układ E-Ink, priorytet 800 × 600
 js/config.js           Wczytanie i walidacja konfiguracji
+js/time.js             Parsowanie lokalnych timestampów API i reguły DST Warszawy
 js/weather.js          Żądanie API pogody i mapowanie odpowiedzi
 js/air-quality.js      Żądanie API jakości powietrza i kategorie AQI
 js/cache.js            Niezależny mechanizm localStorage
@@ -26,7 +27,9 @@ tests/test-runner.html Prosty uruchamialny runner testów
 tests/tests.js         Testy bez zewnętrznych bibliotek
 ```
 
-Wszystkie moduły są klasycznymi skryptami JavaScript (bez kompilacji). Jeśli `fetch` nie istnieje, żądania API i konfiguracji przechodzą na `XMLHttpRequest`.
+Wszystkie moduły produkcyjne są klasycznymi skryptami JavaScript (bez kompilacji). Nie używają składni modułów, klas, async/await ani funkcji strzałkowych. `fetch` jest wykrywany w czasie działania; bez niego moduły konfiguracji, pogody i jakości powietrza korzystają z `XMLHttpRequest`.
+
+Timestampy API są parsowane jako lokalny czas przekazanej strefy, niezależnie od strefy komputera. Dla `Europe/Warsaw` moduł czasu uwzględnia zmianę CET/CEST oraz powtórzoną godzinę jesienną, rozstrzyganą przy użyciu offsetu API i kolejności próbek.
 
 ## Źródła danych i API
 
@@ -49,11 +52,24 @@ Nie otwieraj pliku przez `file://`, ponieważ przeglądarka może zablokować od
 python -m http.server 8000
 ```
 
-Otwórz `http://localhost:8000/`. Wymagane jest połączenie internetowe do pobrania nowych danych. Aplikacja zachowuje ostatni poprawny zestaw w pamięci przeglądarki do użycia offline.
+Jeśli Python nie jest zainstalowany w Windows, uruchom w katalogu repozytorium:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\serve.ps1
+```
+
+Wariant PowerShell nasłuchuje tylko na `127.0.0.1:8765`; zakończ go przez Ctrl+C. Otwórz `http://localhost:8000/` dla serwera Python albo `http://127.0.0.1:8765/` dla PowerShell. Wymagane jest połączenie internetowe do pobrania nowych danych. Aplikacja zachowuje ostatni poprawny zestaw w pamięci przeglądarki do użycia offline.
 
 ## Testowanie
 
-Uruchom serwer HTTP jak wyżej i otwórz `http://localhost:8000/tests/test-runner.html`. Testy używają lokalnych fixture/mock API; wyjątkiem jest odczyt samego `index.html` do kontroli sekcji. Nie są wymagane pakiety ani framework testowy.
+Uruchom serwer HTTP jak wyżej i otwórz `/tests/test-runner.html` na jego originie. Testy używają lokalnych fixture/mock API; wyjątkiem są odczyty `config.json` i `index.html` z lokalnego serwera. Testy sprawdzają walidację, mapowanie 6 godzin/5 dni, granice AQI, brakujące wartości, błędy HTTP/sieci, timeout, fallback XHR, reguły DST, cache i zawartość dashboardu. Nie są wymagane pakiety ani framework testowy.
+
+## Przegląd techniczny
+
+- Usunięto pole adresu z `config.json`; zachowano nazwę lokalizacji i współrzędne. Interfejs i logi nie wypisują adresu.
+- Ujednolicono parsowanie czasu API w `js/time.js`, bez użycia lokalnej strefy komputera. Testy obejmują początek i koniec DST w Warszawie, w tym dwie różne próbki lokalnej godziny 02:00.
+- Cache pogody i powietrza jest niezależny. Nieudana lub niekompletna odpowiedź nie zapisuje się nad poprawnym cache; uszkodzone wpisy są odrzucane.
+- Testy fallbacku XHR są mockowane w przeglądarce. Nie stanowią testu na przeglądarce Kindle ani na fizycznym urządzeniu.
 
 ## Wdrożenie i test na Kindle
 

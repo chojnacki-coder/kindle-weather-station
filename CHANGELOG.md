@@ -9,3 +9,11 @@
 - Dodano rozdzielny cache pogody i jakości powietrza w `localStorage`.
 - Dodano odświeżanie ręczne i okresowe, zegar oraz obsługę cache offline.
 - Dodano testy w przeglądarce i instrukcję uruchomienia.
+
+## Przegląd techniczny — 2026-12-31
+
+- Usunięto pole adresu z konfiguracji bez zmiany nazwy lokalizacji i współrzędnych.
+- Dodano wspólny parser lokalnego czasu API z regułami DST Europe/Warsaw i deterministycznym rozróżnianiem powtórzonej godziny.
+- Odrzucono niekompletne prognozy i uszkodzone wpisy cache bez nadpisywania poprzednich poprawnych danych.
+- Rozszerzono testy o błędy sieciowe, timeouty, mock fallbacku XMLHttpRequest, brakujące pomiary i przejścia DST.
+- Dodano lokalny serwer testowy PowerShell dla Windows bez Pythona.

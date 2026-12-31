@@ -18,33 +18,30 @@
   }
 
   function parseLocalTime(value) {
-    var match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value || "");
-    if (!match) { return null; }
-    return Date.UTC(
-      parseInt(match[1], 10), parseInt(match[2], 10) - 1,
-      parseInt(match[3], 10), parseInt(match[4], 10), parseInt(match[5], 10)
-    );
+    return root.KWSApiTime.wallEpoch(value);
   }
 
-  function mapData(raw, now) {
+  function mapData(raw, now, timezone) {
     var data;
-    var target = (typeof now === "number" ? now : new Date().getTime()) +
-      (typeof raw.utc_offset_seconds === "number" ? raw.utc_offset_seconds * 1000 : 0);
+    var target = typeof now === "number" ? now : new Date().getTime();
     var index = -1;
     var i;
-    var value;
-    if (!raw || !raw.hourly || !raw.hourly.time || !raw.hourly.european_aqi ||
+    var timestamps;
+    if (!raw || !raw.hourly ||
+        Object.prototype.toString.call(raw.hourly.time) !== "[object Array]" ||
+        !raw.hourly.european_aqi ||
         !raw.hourly.pm2_5 || !raw.hourly.pm10) {
       throw new Error("Air quality API returned incomplete data.");
     }
     data = raw.hourly;
+    timestamps = root.KWSApiTime.parseSeries(
+      data.time, timezone || raw.timezone, raw.utc_offset_seconds
+    );
     for (i = 0; i < data.time.length; i += 1) {
-      value = parseLocalTime(data.time[i]);
-      if (value !== null && value <= target) {
+      if (timestamps[i] !== null && timestamps[i] <= target) {
         index = i;
       }
     }
-    if (index < 0 && data.time.length) { index = 0; }
     if (index < 0 || finite(data.european_aqi[index]) === null ||
         finite(data.pm2_5[index]) === null || finite(data.pm10[index]) === null ||
         data.european_aqi[index] < 0 || data.pm2_5[index] < 0 || data.pm10[index] < 0) {
@@ -80,7 +77,7 @@
       root.clearTimeout(timer);
       if (error) { callback(error); return; }
       try {
-        callback(null, mapData(raw));
+        callback(null, mapData(raw, null, config.location.timezone));
       } catch (mappingError) {
         callback(mappingError);
       }

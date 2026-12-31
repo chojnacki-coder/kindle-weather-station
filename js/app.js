@@ -38,9 +38,9 @@
     var match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
     var days = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
     if (!match) { return "—"; }
-    return days[new Date(
+    return days[new Date(Date.UTC(
       parseInt(match[1], 10), parseInt(match[2], 10) - 1, parseInt(match[3], 10)
-    ).getDay()];
+    )).getUTCDay()];
   }
 
   function direction(degrees) {
@@ -154,18 +154,15 @@
 
   function updateClockAndAges() {
     var now = new Date();
-    var displayDate = now;
+    var displayDate;
     var newest = Math.max(weatherState.savedAt || 0, airState.savedAt || 0);
-    if (weatherState.data && typeof weatherState.data.utc_offset_seconds === "number") {
-      displayDate = new Date(now.getTime() + weatherState.data.utc_offset_seconds * 1000);
-      text("clock", pad(displayDate.getUTCHours()) + ":" + pad(displayDate.getUTCMinutes()));
-      text("date", pad(displayDate.getUTCDate()) + "." + pad(displayDate.getUTCMonth() + 1) +
-        "." + displayDate.getUTCFullYear());
-    } else {
-      text("clock", pad(displayDate.getHours()) + ":" + pad(displayDate.getMinutes()));
-      text("date", pad(displayDate.getDate()) + "." + pad(displayDate.getMonth() + 1) +
-        "." + displayDate.getFullYear());
-    }
+    displayDate = KWSApiTime.localParts(
+      now.getTime(),
+      config ? config.location.timezone : null,
+      weatherState.data ? weatherState.data.utc_offset_seconds : null
+    );
+    text("clock", pad(displayDate.hour) + ":" + pad(displayDate.minute));
+    text("date", pad(displayDate.day) + "." + pad(displayDate.month) + "." + displayDate.year);
     text("last-update", newest ? age(newest) : "brak");
     text("weather-age", weatherState.data ?
       age(weatherState.savedAt) + (weatherState.cached ? " (cache)" : "") : "brak danych");
@@ -179,14 +176,36 @@
   }
 
   function validWeather(data) {
-    return data && data.current && typeof data.current.temperature === "number" &&
-      data.hourly && data.hourly.length >= config.forecast.hourly_hours &&
-      data.daily && data.daily.length >= config.forecast.days;
+    var i;
+    if (!data || !data.current || typeof data.current.temperature !== "number" ||
+        !isFinite(data.current.temperature) || !data.hourly ||
+        data.hourly.length < config.forecast.hourly_hours ||
+        !data.daily || data.daily.length < config.forecast.days) {
+      return false;
+    }
+    for (i = 0; i < config.forecast.hourly_hours; i += 1) {
+      if (!data.hourly[i] || typeof data.hourly[i].temperature !== "number" ||
+          !isFinite(data.hourly[i].temperature)) {
+        return false;
+      }
+    }
+    for (i = 0; i < config.forecast.days; i += 1) {
+      if (!data.daily[i] || typeof data.daily[i].temperature_min !== "number" ||
+          !isFinite(data.daily[i].temperature_min) ||
+          typeof data.daily[i].temperature_max !== "number" ||
+          !isFinite(data.daily[i].temperature_max)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   function validAir(data) {
     return data && typeof data.european_aqi === "number" &&
-      typeof data.pm2_5 === "number" && typeof data.pm10 === "number";
+      isFinite(data.european_aqi) && data.european_aqi >= 0 &&
+      typeof data.pm2_5 === "number" && isFinite(data.pm2_5) && data.pm2_5 >= 0 &&
+      typeof data.pm10 === "number" && isFinite(data.pm10) && data.pm10 >= 0 &&
+      typeof data.category === "string";
   }
 
   function refresh() {
