@@ -103,7 +103,7 @@
       card.className = "hour-card";
       card.appendChild(makeCell("hour-time", formatTime(item.time)));
       card.appendChild(makeCell("hour-temp", formatNumber(item.temperature, "°")));
-      card.appendChild(iconCell("weather-icon hour-icon", item.weather_code, null));
+      card.appendChild(iconCell("weather-icon hour-icon", item.weather_code, item.is_day));
       card.appendChild(makeCell("hour-description", item.description || "Brak opisu"));
       card.appendChild(makeCell("hour-rain", "Opad " + formatNumber(item.precipitation_probability, "%")));
       container.appendChild(card);
