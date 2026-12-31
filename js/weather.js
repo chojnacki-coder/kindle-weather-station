@@ -4,7 +4,7 @@
   var currentFields = "temperature_2m,apparent_temperature,relative_humidity_2m," +
     "surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m," +
     "cloud_cover,precipitation,weather_code,is_day";
-  var hourlyFields = "temperature_2m,precipitation_probability,weather_code,wind_speed_10m";
+  var hourlyFields = "temperature_2m,precipitation_probability,weather_code,wind_speed_10m,is_day";
   var dailyFields = "temperature_2m_min,temperature_2m_max,weather_code," +
     "precipitation_probability_max,sunrise,sunset";
 
@@ -86,6 +86,7 @@
           hourly.precipitation_probability && hourly.precipitation_probability[i]
         ),
         weather_code: code,
+        is_day: numberOrNull(hourly.is_day && hourly.is_day[i]),
         description: describeCode(code),
         wind_speed: numberOrNull(hourly.wind_speed_10m && hourly.wind_speed_10m[i])
       });
