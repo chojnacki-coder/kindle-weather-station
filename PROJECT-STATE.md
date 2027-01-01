@@ -286,6 +286,14 @@ Niepotwierdzono:
   uruchamiać wariantu direct bez nowej, uzasadnionej hipotezy.
 - Ograniczenie: desktopowy parser składni i testy bezpieczeństwa nie dowodzą
   działania Mesquite ani powrotu do KUAL na urządzeniu.
+- Potwierdzenie wycofania Mesquite na fizycznym KT4:
+  dostarczony raport `kws-mesquite-register-debug.txt` pokazuje
+  `status=uninstalled`, `integrity_check: ok`, `handlerId count: 0` i
+  `property count: 0`. Kopia bazy sprzed wycofania istnieje w
+  `/var/local/mesquite-display-test-state/appreg-install-20270101-190934-15558.db`,
+  a kopia utworzona przy wycofaniu w
+  `/var/local/mesquite-display-test-state/appreg-uninstall-20270101-194918-22370.db`.
+  Nie usuwać kopii ani katalogu stanu na tym etapie.
 
 Poprzednie historyczne `40/40` nie należy traktować jako oddzielnego wyniku
 urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
@@ -378,15 +386,14 @@ urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
 
 ## 13. Jeden rekomendowany następny krok
 
-Nie zaczynać od kolejnego audytu ani od implementacji aplikacji. Wykonać jeden
-minimalny, kontrolowany PoC natywnego ekranu przez istniejący KUAL/eips:
+Mesquite został wycofany i weryfikacja potwierdza czystą rejestrację. Nie
+powtarzać testów kalibracyjnych `eips`: obrazy 600 × 800 i 800 × 600 zostały
+już narysowane bez błędu komendy, ale oba dawały przycięty obraz. Nie testować
+jeszcze landscape ani screensavera.
 
-1. narysować prosty, testowy dashboard bez pogody lub z jednym wierszem danych;
-2. nie zmieniać rotacji, frameworka ani sysfs;
-3. sprawdzić, czy obraz mieści się bez przycinania i czy da się łatwo wrócić do
-   interfejsu;
-4. dopiero po tym rozważać test orientacji poziomej i rozbudowę wizualizacji.
-
-Jeżeli ten PoC nie da czystego ekranu i przewidywalnego wyjścia, nie kontynuować
-kolejnych wariantów screensavera ani natywnego renderera aż do uzyskania nowego
-wyniku technicznego na KT4.
+Najbliższy krok na urządzeniu to uruchomić zwykły dashboard z KWebBrew i
+potwierdzić, że nadal się otwiera oraz pobiera pogodę po wycofaniu Mesquite.
+To potwierdzi zachowanie działającej ścieżki bazowej. Następny test fullscreen
+powinien czekać na nową, konkretną hipotezę dotyczącą mapowania obrazu `eips`
+i mieć przewidywalny powrót do UI; nie kopiować kolejnych wariantów z innych
+modeli Kindle.
