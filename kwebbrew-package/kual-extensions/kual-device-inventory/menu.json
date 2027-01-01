@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "name": "KWS Device Inventory",
+      "priority": 1,
+      "items": [
+        {
+          "name": "Collect read-only inventory",
+          "priority": 1,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kual-device-inventory/bin/collect.sh",
+          "exitmenu": false
+        }
+      ]
+    }
+  ]
+}

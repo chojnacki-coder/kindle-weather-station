@@ -983,7 +983,17 @@
       run: function () {
         var valid = KWSConfig.validate(configFixture());
         var invalid = configFixture();
+        var landscape = configFixture();
         assert(valid.valid, "valid configuration was rejected");
+        assert(valid.config.display.orientation === "portrait",
+          "missing display orientation did not default to portrait");
+        landscape.display.orientation = "landscape";
+        assert(KWSConfig.validate(landscape).valid,
+          "landscape display orientation was rejected");
+        invalid.display.orientation = "sideways";
+        assert(!KWSConfig.validate(invalid).valid,
+          "unsupported display orientation was accepted");
+        invalid = configFixture();
         invalid.location.latitude = 91;
         assert(!KWSConfig.validate(invalid).valid, "invalid latitude was accepted");
         invalid = configFixture();

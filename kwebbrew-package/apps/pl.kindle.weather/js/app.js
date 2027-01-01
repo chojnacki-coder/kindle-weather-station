@@ -501,6 +501,13 @@
     var storage = injectedStorage;
     var location;
     config = loadedConfig;
+    if (document.body) {
+      document.body.className = document.body.className.replace(/\bkws-landscape(?:-rotated)?\b/g, "");
+      if (config.display.orientation === "landscape") {
+        document.body.className += (root.innerWidth > root.innerHeight ?
+          " kws-landscape" : " kws-landscape-rotated");
+      }
+    }
     if (typeof injectedStorage === "undefined") {
       try {
         storage = root.localStorage;

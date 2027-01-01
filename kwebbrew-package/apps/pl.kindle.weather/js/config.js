@@ -40,6 +40,10 @@
       if (raw.display.pressure_unit && raw.display.pressure_unit !== "hPa") {
         errors.push("Only hPa pressure units are supported.");
       }
+      if (typeof raw.display.orientation !== "undefined" &&
+          raw.display.orientation !== "portrait" && raw.display.orientation !== "landscape") {
+        errors.push("Display orientation must be portrait or landscape.");
+      }
       if (typeof raw.display.width !== "undefined" &&
           (!isNumber(raw.display.width) || raw.display.width < 1)) {
         errors.push("Display width must be a positive number.");
@@ -96,6 +100,7 @@
       display: {
         width: raw.display && raw.display.width || 800,
         height: raw.display && raw.display.height || 600,
+        orientation: raw.display && raw.display.orientation || "portrait",
         temperature_unit: "celsius",
         wind_speed_unit: "kmh",
         pressure_unit: "hPa"

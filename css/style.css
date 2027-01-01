@@ -528,3 +528,243 @@ button:disabled {
     font-size: 9px;
   }
 }
+
+body.kws-landscape,
+body.kws-landscape-rotated {
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.kws-landscape .dashboard,
+body.kws-landscape-rotated .dashboard {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 7px 10px;
+  overflow: hidden;
+}
+
+body.kws-landscape-rotated .dashboard {
+  left: 100vw;
+  width: 100vh;
+  height: 100vw;
+  transform: rotate(90deg);
+  transform-origin: top left;
+}
+
+body.kws-landscape .topbar,
+body.kws-landscape-rotated .topbar {
+  flex: 0 0 48px;
+  min-height: 0;
+  padding-bottom: 4px;
+}
+
+body.kws-landscape h1,
+body.kws-landscape-rotated h1 {
+  font-size: 21px;
+}
+
+body.kws-landscape .date-line,
+body.kws-landscape-rotated .date-line {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+body.kws-landscape .header-actions,
+body.kws-landscape-rotated .header-actions {
+  align-items: center;
+  flex-direction: row;
+  gap: 5px;
+}
+
+body.kws-landscape button,
+body.kws-landscape-rotated button {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+body.kws-landscape .update-label,
+body.kws-landscape-rotated .update-label {
+  font-size: 11px;
+}
+
+body.kws-landscape .summary-row,
+body.kws-landscape-rotated .summary-row {
+  display: flex;
+  flex: 0 0 154px;
+  flex-direction: row;
+  gap: 5px;
+  min-height: 0;
+}
+
+body.kws-landscape .current,
+body.kws-landscape .air,
+body.kws-landscape-rotated .current,
+body.kws-landscape-rotated .air {
+  height: 100%;
+  padding: 7px 9px;
+  overflow: hidden;
+}
+
+body.kws-landscape .current,
+body.kws-landscape-rotated .current {
+  flex: 1 1 61%;
+}
+
+body.kws-landscape .air,
+body.kws-landscape-rotated .air {
+  flex: 1 1 39%;
+}
+
+body.kws-landscape .current-main,
+body.kws-landscape-rotated .current-main {
+  min-height: 64px;
+  gap: 8px;
+}
+
+body.kws-landscape .temperature,
+body.kws-landscape-rotated .temperature {
+  min-width: 104px;
+  font-size: 48px;
+}
+
+body.kws-landscape .current-weather-icon,
+body.kws-landscape-rotated .current-weather-icon {
+  min-width: 34px;
+  font-size: 30px;
+}
+
+body.kws-landscape .condition,
+body.kws-landscape-rotated .condition {
+  font-size: 16px;
+}
+
+body.kws-landscape .metrics,
+body.kws-landscape-rotated .metrics {
+  margin-top: 4px;
+  padding-top: 3px;
+  font-size: 12px;
+}
+
+body.kws-landscape .metrics div,
+body.kws-landscape-rotated .metrics div {
+  padding: 2px 4px 2px 0;
+}
+
+body.kws-landscape .air h2,
+body.kws-landscape-rotated .air h2 {
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+body.kws-landscape .aqi-line strong,
+body.kws-landscape-rotated .aqi-line strong {
+  font-size: 28px;
+}
+
+body.kws-landscape .aqi-category,
+body.kws-landscape-rotated .aqi-category {
+  margin: 1px 0 5px;
+  font-size: 14px;
+}
+
+body.kws-landscape .pollutants,
+body.kws-landscape-rotated .pollutants {
+  gap: 10px;
+  padding-top: 4px;
+  font-size: 12px;
+}
+
+body.kws-landscape .forecast-hourly,
+body.kws-landscape-rotated .forecast-hourly {
+  flex: 0 0 128px;
+  min-height: 0;
+  padding: 7px 9px;
+  overflow: hidden;
+}
+
+body.kws-landscape .forecast-hourly h2,
+body.kws-landscape .forecast-daily h2,
+body.kws-landscape-rotated .forecast-hourly h2,
+body.kws-landscape-rotated .forecast-daily h2 {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+body.kws-landscape .hour-card,
+body.kws-landscape-rotated .hour-card {
+  padding: 3px 4px;
+}
+
+body.kws-landscape .hour-icon,
+body.kws-landscape-rotated .hour-icon {
+  min-height: 23px;
+  margin-top: 1px;
+  font-size: 20px;
+}
+
+body.kws-landscape .hour-temp,
+body.kws-landscape-rotated .hour-temp {
+  margin: 2px 0;
+  font-size: 17px;
+}
+
+body.kws-landscape .hour-description,
+body.kws-landscape-rotated .hour-description {
+  min-height: 26px;
+  font-size: 11px;
+}
+
+body.kws-landscape .hour-rain,
+body.kws-landscape-rotated .hour-rain {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+body.kws-landscape .forecast-daily,
+body.kws-landscape-rotated .forecast-daily {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 7px 9px;
+  overflow: hidden;
+}
+
+body.kws-landscape .daily-head,
+body.kws-landscape-rotated .daily-head {
+  font-size: 11px;
+}
+
+body.kws-landscape .daily-head,
+body.kws-landscape .daily-row,
+body.kws-landscape-rotated .daily-head,
+body.kws-landscape-rotated .daily-row {
+  min-height: 23px;
+}
+
+body.kws-landscape .daily-day,
+body.kws-landscape .daily-range,
+body.kws-landscape .daily-rain,
+body.kws-landscape .daily-description,
+body.kws-landscape-rotated .daily-day,
+body.kws-landscape-rotated .daily-range,
+body.kws-landscape-rotated .daily-rain,
+body.kws-landscape-rotated .daily-description {
+  font-size: 11px;
+}
+
+body.kws-landscape .footer,
+body.kws-landscape-rotated .footer {
+  flex: 0 0 23px;
+  min-height: 0;
+  font-size: 10px;
+}

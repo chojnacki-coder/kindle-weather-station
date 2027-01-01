@@ -4,7 +4,7 @@
   root.KWS_LOCAL_CONFIG = {
     app: {
       name: "Kindle Weather Station",
-      version: "0.1.0",
+      version: "0.2.0",
       language: "pl"
     },
     location: {
@@ -19,6 +19,7 @@
     display: {
       width: 600,
       height: 800,
+      orientation: "landscape",
       temperature_unit: "celsius",
       wind_speed_unit: "kmh",
       pressure_unit: "hPa"

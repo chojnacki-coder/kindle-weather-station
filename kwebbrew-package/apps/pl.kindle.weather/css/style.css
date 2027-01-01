@@ -636,3 +636,294 @@ button:disabled {
     width: 17%;
   }
 }
+
+body.kws-landscape,
+body.kws-landscape-rotated {
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.kws-landscape .dashboard,
+body.kws-landscape-rotated .dashboard {
+  position: absolute;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 7px 10px;
+  overflow: hidden;
+}
+
+body.kws-landscape-rotated .dashboard {
+  left: 100vw;
+  width: 100vh;
+  height: 100vw;
+  transform: rotate(90deg);
+  transform-origin: top left;
+}
+
+body.kws-landscape .dashboard > * + *,
+body.kws-landscape-rotated .dashboard > * + * {
+  margin-top: 5px;
+}
+
+body.kws-landscape .topbar,
+body.kws-landscape-rotated .topbar {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  height: 48px;
+  min-height: 0;
+  padding-bottom: 4px;
+}
+
+body.kws-landscape .topbar > div:first-child,
+body.kws-landscape .header-actions,
+body.kws-landscape-rotated .topbar > div:first-child,
+body.kws-landscape-rotated .header-actions {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+body.kws-landscape .topbar > div:first-child,
+body.kws-landscape-rotated .topbar > div:first-child {
+  width: 52%;
+}
+
+body.kws-landscape .header-actions,
+body.kws-landscape-rotated .header-actions {
+  width: 48%;
+  margin-top: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+body.kws-landscape h1,
+body.kws-landscape-rotated h1 {
+  font-size: 21px;
+}
+
+body.kws-landscape .date-line,
+body.kws-landscape-rotated .date-line {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+body.kws-landscape .header-actions > * + *,
+body.kws-landscape-rotated .header-actions > * + * {
+  margin-left: 5px;
+}
+
+body.kws-landscape button,
+body.kws-landscape-rotated button {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+body.kws-landscape .update-label,
+body.kws-landscape-rotated .update-label {
+  display: inline;
+  margin-bottom: 0;
+  font-size: 11px;
+}
+
+body.kws-landscape .summary-row,
+body.kws-landscape-rotated .summary-row {
+  display: block;
+  height: 154px;
+  min-height: 0;
+}
+
+body.kws-landscape .current,
+body.kws-landscape .air,
+body.kws-landscape-rotated .current,
+body.kws-landscape-rotated .air {
+  height: 100%;
+  padding: 7px 9px;
+  overflow: hidden;
+}
+
+body.kws-landscape .current,
+body.kws-landscape-rotated .current {
+  float: left;
+  width: 60%;
+}
+
+body.kws-landscape .air,
+body.kws-landscape-rotated .air {
+  float: right;
+  width: 39%;
+  margin-top: 0;
+}
+
+body.kws-landscape .current-main,
+body.kws-landscape-rotated .current-main {
+  height: 64px;
+}
+
+body.kws-landscape .temperature,
+body.kws-landscape-rotated .temperature {
+  width: 104px;
+  font-size: 48px;
+}
+
+body.kws-landscape .current-weather-icon,
+body.kws-landscape-rotated .current-weather-icon {
+  width: 38px;
+  font-size: 32px;
+}
+
+body.kws-landscape .condition,
+body.kws-landscape-rotated .condition {
+  font-size: 16px;
+}
+
+body.kws-landscape .metrics,
+body.kws-landscape-rotated .metrics {
+  margin-top: 4px;
+  padding-top: 3px;
+  font-size: 12px;
+}
+
+body.kws-landscape .metrics div,
+body.kws-landscape-rotated .metrics div {
+  padding: 2px 4px 2px 0;
+}
+
+body.kws-landscape .metrics div span,
+body.kws-landscape-rotated .metrics div span {
+  width: 60%;
+}
+
+body.kws-landscape .metrics div strong,
+body.kws-landscape-rotated .metrics div strong {
+  width: 40%;
+}
+
+body.kws-landscape .air h2,
+body.kws-landscape-rotated .air h2 {
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+body.kws-landscape .aqi-line strong,
+body.kws-landscape-rotated .aqi-line strong {
+  font-size: 28px;
+}
+
+body.kws-landscape .aqi-category,
+body.kws-landscape-rotated .aqi-category {
+  margin: 1px 0 5px;
+  font-size: 14px;
+}
+
+body.kws-landscape .pollutants,
+body.kws-landscape-rotated .pollutants {
+  padding-top: 4px;
+  font-size: 12px;
+}
+
+body.kws-landscape .pollutants div,
+body.kws-landscape-rotated .pollutants div {
+  margin-right: 10px;
+}
+
+body.kws-landscape .forecast-hourly,
+body.kws-landscape-rotated .forecast-hourly {
+  height: 146px;
+  min-height: 0;
+  padding: 7px 9px;
+  overflow: hidden;
+}
+
+body.kws-landscape .forecast-hourly h2,
+body.kws-landscape .forecast-daily h2,
+body.kws-landscape-rotated .forecast-hourly h2,
+body.kws-landscape-rotated .forecast-daily h2 {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+body.kws-landscape .hour-card,
+body.kws-landscape-rotated .hour-card {
+  padding: 3px 4px;
+}
+
+body.kws-landscape .hour-icon,
+body.kws-landscape-rotated .hour-icon {
+  min-height: 23px;
+  margin-top: 1px;
+  font-size: 20px;
+}
+
+body.kws-landscape .hour-temp,
+body.kws-landscape-rotated .hour-temp {
+  margin: 2px 0;
+  font-size: 17px;
+}
+
+body.kws-landscape .hour-description,
+body.kws-landscape-rotated .hour-description {
+  min-height: 26px;
+  font-size: 11px;
+}
+
+body.kws-landscape .hour-rain,
+body.kws-landscape-rotated .hour-rain {
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+body.kws-landscape .forecast-daily,
+body.kws-landscape-rotated .forecast-daily {
+  height: 175px;
+  min-height: 0;
+  padding: 7px 9px;
+  overflow: hidden;
+}
+
+body.kws-landscape .daily-head,
+body.kws-landscape-rotated .daily-head {
+  font-size: 11px;
+}
+
+body.kws-landscape .daily-head,
+body.kws-landscape .daily-row,
+body.kws-landscape-rotated .daily-head,
+body.kws-landscape-rotated .daily-row {
+  min-height: 23px;
+}
+
+body.kws-landscape .daily-day,
+body.kws-landscape .daily-range,
+body.kws-landscape .daily-rain,
+body.kws-landscape .daily-description,
+body.kws-landscape-rotated .daily-day,
+body.kws-landscape-rotated .daily-range,
+body.kws-landscape-rotated .daily-rain,
+body.kws-landscape-rotated .daily-description {
+  font-size: 11px;
+}
+
+body.kws-landscape .daily-weather,
+body.kws-landscape-rotated .daily-weather {
+  font-size: 11px;
+}
+
+body.kws-landscape .daily-icon,
+body.kws-landscape-rotated .daily-icon {
+  margin-right: 2px;
+  font-size: 15px;
+}
+
+body.kws-landscape .footer,
+body.kws-landscape-rotated .footer {
+  height: 23px;
+  min-height: 0;
+  font-size: 10px;
+}

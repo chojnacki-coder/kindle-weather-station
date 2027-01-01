@@ -2,10 +2,9 @@
 
 ## Zakres
 
-- Pakiet utworzono z aktualnego lokalnego źródła, w tym z istniejących zmian niezacommitowanych.
-- Jedynym nowym obszarem repozytorium jest `kwebbrew-package/`.
-- Nie zmieniano istniejących plików aplikacji ani `kindle-paperwhite-test-package/`.
-- Nie wykonywano operacji na Kindle.
+- Zmiany obejmują istniejące źródło aplikacji, pakiet KWebBrew oraz nowe rozszerzenie KUAL.
+- Nie zmieniano `kindle-paperwhite-test-package/`.
+- Nie wykonywano żadnych operacji na Kindle.
 
 ## Zgodność z formatem KWebBrew
 
@@ -24,7 +23,8 @@ README KWebBrew podaje firmware 5.15.1.1 jako ostatnio testowany i opisuje dzia�
 - Aplikacja używa `localStorage`, `setTimeout` i `setInterval`. Dostępność oraz trwałość pamięci dla strony uruchomionej przez KWebBrew pozostają do sprawdzenia na Kindle.
 - Zapytania do Open-Meteo są zewnętrznymi żądaniami HTTPS. Ograniczenia KWebBrew dotyczące odczytu lokalnych plików nie potwierdzają ani nie wykluczają działania sieciowego API w docelowej przeglądarce.
 - Zrzut z Kindle pokazał, że układy oparte na nowym `display:flex` są renderowane jako bloki, z przepełnieniem poziomym i prognozą godzinową ułożoną pionowo. Kopia KWebBrew używa tabel, inline-block i float, bez Flexbox/Grid; nie zmienia źródłowego CSS w repozytorium.
-- Pakietowy CSS został dopasowany do pionowego viewportu około 600 × 800 px: zwiększono typografię i pola dotykowe, a sekcje bieżącej pogody i jakości powietrza są układane w jednej kolumnie do szerokości 680 px.
+- Konfiguracja pakietu wybiera landscape. Dla pionowego viewportu dashboard jest obracany CSS-em o 90°; dla viewportu poziomego układ wypełnia ekran bez transformacji.
+- KUAL Screen Guard zapisuje poprzednią wartość `powerd.preventScreenSaver`, weryfikuje włączenie i przywraca zapisaną wartość na żądanie. Nie zatrzymuje frameworka ani nie startuje automatycznie.
 
 ## Walidacja lokalna
 
@@ -35,17 +35,16 @@ Sprawdzenia zakończyły się powodzeniem:
 - 11 z 12 plików runtime ma identyczną zawartość jak bieżące pliki źródłowe; `css/style.css` jest celowo dostosowany tylko w kopii KWebBrew.
 - ZIP zawiera 14 plików pod `apps/pl.kindle.weather/` i używa przenośnych separatorów `/`.
 - Istniejący test runner projektu: **39/39 testów zaliczonych**.
-- Przy viewportach 600 × 800 i 550 × 650 szerokość dokumentu nie przekroczyła dostępnej szerokości; sześć kart godzinowych pozostało w jednym rzędzie.
-- Przy 390 × 700 nie było poziomego przepełnienia, a karty godzinowe układały się po trzy.
-- Przyciski nagłówka, pole lokalizacji i przyciski akcji panelu lokalizacji miały 42 px wysokości. Otwarcie panelu lokalizacji również nie powodowało poziomego przepełnienia.
-- Załadowało się 6 kart godzinowych i 5 wierszy prognozy; oba API zwróciły dane w przeglądarce desktopowej.
-- Przy 600 × 800 cała strona miała około 954 px wysokości i wymagała przewijania pionowego; test nie potwierdza, że cała prognoza pięciodniowa mieści się na jednym ekranie.
+- Przy viewportcie 800 × 600 nie ma poziomego ani pionowego przepełnienia; mieści się 6 kart godzinowych i 5 wierszy prognozy.
+- Przy viewportcie 600 × 800 obrót CSS mieści się dokładnie w viewportcie 600 × 800; dashboard pozostaje obrócony, dopóki użytkownik fizycznie nie obróci Kindle'a.
+- KUAL `config.xml` i `menu.json` parsują się, a akcje wskazują istniejące skrypty; oba skrypty przechodzą `bash -n`.
+- Oba API pogodowe zwróciły dane w przeglądarce desktopowej.
 
-Testy runnera i widoku wykonano w przeglądarce desktopowej. Nie dowodzą zgodności z Kindle ani zachowania originu `file://`.
+Testy runnera i widoku wykonano w przeglądarce desktopowej. Nie dowodzą zgodności CSS z Experimental Browser ani działania `preventScreenSaver` na Kindle.
 
 ## Wymaga testu na Kindle
 
-Niepotwierdzone pozostają: działanie dostosowanego CSS na urządzeniu, zapis i odczyt `localStorage` między uruchomieniami, żądania HTTPS/CORS/TLS do Open-Meteo oraz działanie wszystkich przycisków dotykowych. Zmiany nie zostały jeszcze ponownie zainstalowane ani sprawdzone na Kindle.
+Niepotwierdzone pozostają: transformacja i dotyk w KWebBrew na KT4, zapis i odczyt `localStorage` między uruchomieniami, żądania HTTPS/CORS/TLS do Open-Meteo oraz działanie KUAL Screen Guard na urządzeniu. Zmiany nie zostały jeszcze zainstalowane ani sprawdzone na Kindle.
 
 ## Źródła KWebBrew
 

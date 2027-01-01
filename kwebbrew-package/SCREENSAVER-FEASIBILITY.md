@@ -6,6 +6,8 @@
 
 To nie jest stwierdzenie, że taki efekt jest technicznie niemożliwy. Oznacza, że publiczne informacje nie potwierdzają zgodności runtime screensavera z KT4/5.16.2.1.1; współczesny projekt hard-float deklaruje minimum firmware 5.16.3.
 
+To ograniczenie dotyczy **obrazu wyświetlanego po przejściu Kindle w sleep**, nie wszystkich sposobów utrzymania pogody na panelu. Osobnym, potencjalnie lepszym wariantem jest natywny renderer dashboardu: uprzywilejowany proces pobiera i rysuje obraz okresowo, a urządzenie może usypiać między odświeżeniami, zachowując ostatnią klatkę E-Ink. Taki proces nie jest aplikacją KWebBrew i nie został jeszcze zweryfikowany na KT4.
+
 ## Urządzenie i ABI
 
 KindleModding identyfikuje Kindle 10. generacji jako KT4, platformę Rex, płytę Moonshine. Dla ABI istotne jest rozróżnienie targetów w źródłach KindleModding/KOReader: `kindlehf` jest opisany jako kompatybilny z Kindle na firmware `>= 5.16.3`; starsze urządzenia obsługuje target `kindlepw2`. Firmware urządzenia 5.16.2.1.1 jest poniżej progu `kindlehf`, dlatego dla niego należy używać klasyfikacji starej, soft-float gałęzi, a nie binariów `kindlehf`.
@@ -44,6 +46,22 @@ Soft-float i hard-float są różnymi ARM ABI dla przekazywania wartości zmienn
 
 KWebBrew uruchamia lokalne aplikacje HTML i opisuje API do odczytu plików. Nie dokumentuje API zapisu pliku PNG ani hooka zdarzeń sleep/wake. Dashboard może wyświetlać dane, ale jego JavaScript nie działa w czasie uśpienia. Sama aplikacja KWebBrew nie może więc być uznana za generator i przekazujący plik screensavera.
 
+### 4. Natywny dashboard stale widoczny (oddzielny wariant)
+
+Projekt [Paperwhite Weather](https://github.com/estcarisimo/paperwhite-weather) dokumentuje osobną architekturę dla jailbreakowanego **Paperwhite 3** z FW 5.16.2.1.1: proces shell ustawia `powerd.preventScreenSaver`, pobiera PNG, rysuje go przez `eips`, zmienia orientację oraz opcjonalnie usypia urządzenie do następnego odświeżenia przez RTC. Autor dokumentuje również jawne `start`/`stop` oraz przywracanie właściwości po zatrzymaniu.
+
+To użyteczny dowód wzorca, lecz nie dowód zgodności z KT4. Różnią się model, panel, framebuffer i potencjalnie ścieżki sterownika. Nie należy kopiować skryptów ani binariów wprost. Projekt mierzy na PW3 około 1,3% baterii na godzinę przy aktywnym Wi-Fi i 15-minutowym cyklu; wynik KT4 może być inny.
+
+Wątek [Home Assistant E-ink display](https://community.home-assistant.io/t/kindle-e-ink-home-info-display/378002) zawiera nowszy, praktyczny wariant KUAL/FBInk, który odświeża PNG na panelu zamiast polegać na stockowym screensaverze. Jego [opublikowany KUAL dashboard](https://github.com/HerrRiebmann/Kindle-Kual-Screensaver) jest deklarowany dla Paperwhite 7, nie KT4. Autorzy zgłaszają problem z powrotem do standardowego UI — czasem potrzebny jest restart — mimo późniejszego ograniczenia poboru do ok. 3–5% baterii dziennie. To wzmacnia kierunek KUAL, ale wymaga własnego bezpiecznego stop/recovery testu na KT4.
+
+### Odczyt urządzenia KT4
+
+Odczytowy raport z fizycznego KT4 (FW 5.16.2.1.1) potwierdził framebuffer `mxc_epdc_fb` 600×800/8 bpp, `eips`, narzędzia `lipc-get-prop` i `lipc-set-prop`, oraz bieżące `powerd.preventScreenSaver=0`. FBInk i `rtcwake` nie są dostępne; `screenSaverTimeout` nie jest właściwością tego urządzenia. Sysfs zgłasza `/sys/power/state` i ścieżki RTC jako zapisywalne, ale nie wykonano do nich żadnego zapisu.
+
+To potwierdza, że dostępne są elementy do dalszego, kontrolowanego testu natywnego renderowania. Nie potwierdza landscape, możliwości bezpiecznej zmiany rotacji, działania keep-awake ani odzyskiwania po błędzie. Inwentaryzacja nie zmieniła stanu ekranu ani zasilania.
+
+**Wniosek:** jeżeli wymogiem jest obraz pogodowy widoczny na panelu również między odświeżeniami, sensownym badaniem jest osobny natywny renderer/daemon, nie custom screensaver. Najpierw wymagane są wyłącznie odczytowe pomiary KT4, potem test jednego statycznego obrazu i procedury odzyskiwania. Nie wykonywać jailbreaka, zatrzymywać frameworka ani zmieniać systemu bez odrębnej decyzji użytkownika.
+
 ## Możliwość generowania obrazu pogodowego
 
 1. **Przed uśpieniem:** obraz musi już istnieć w katalogu oczekiwanym przez zgodny screensaver. Obraz można byłoby przygotować na komputerze i skopiować ręcznie, albo użyć osobnego, zgodnego komponentu, który potrafi zapisać go na Kindle. Obecna aplikacja KWebBrew nie dostarcza udokumentowanego mechanizmu zapisu PNG do tego katalogu.
@@ -54,13 +72,14 @@ KWebBrew uruchamia lokalne aplikacje HTML i opisuje API do odczytu plików. Nie 
 
 | Wariant | Trudność | Ryzyko i ograniczenia | Ocena |
 | --- | --- | --- | --- |
-| 1. Dashboard jako aktywna aplikacja KWebBrew | Niska; działa już na urządzeniu według informacji użytkownika | Pogoda aktualizuje się tylko gdy aplikacja działa/urządzenie jest aktywne; UI nadal wymaga testu po poprawkach | **Rekomendowany** |
+| 1. Dashboard jako aktywna aplikacja KWebBrew | Niska; działa już na urządzeniu według informacji użytkownika | Pogoda aktualizuje się tylko gdy aplikacja działa/urządzenie jest aktywne; UI nadal wymaga testu po poprawkach | **Rekomendowany bez zmian systemowych** |
 | 2. Statyczny ekran uśpienia, obraz aktualizowany przed sleep | Średnia | Wymaga zgodnego screensavera; nie ma potwierdzonego dla KT4 5.16.2.1.1. Aktualizacja obrazu musiałaby być ręczna lub używać dodatkowego komponentu | **Nie wdrażać obecnie** |
 | 3. Dashboard aktywny + obraz pogodowy podczas sleep | Wysoka | Wymaga zgodnego screensavera oraz pewnego mechanizmu zapisu obrazu; działałby na ostatnich danych sprzed sleep, bez odświeżania w czasie sleep | **Nie wdrażać obecnie** |
+| 4. Uprzywilejowany natywny dashboard, okresowe odświeżanie i sleep pomiędzy cyklami | Wysoka | Odczyt fizycznego KT4 potwierdził `eips` i framebuffer; rotacja, renderowanie oraz bezpieczne `start`/`stop` nie są przetestowane | **Rozważyć kontrolowany test statycznego obrazu po osobnej zgodzie** |
 
 ## Najmniejszy sensowny kolejny krok
 
-Nie instalować żadnego screensavera. Jeżeli użytkownik chce kontynuować badanie, najpierw należy uzyskać niezależne, wiarygodne potwierdzenie wsparcia KT4/5.16.2.1.1 przez konkretny soft-float screensaver i jego instalator. Dopiero po takim potwierdzeniu można przygotować osobny, odwracalny test manualnego, statycznego obrazu; wymagałby on osobnej zgody i nie powinien obejmować modyfikacji partycji systemowej.
+Nie instalować screensavera. Odczytowa inwentaryzacja KT4 jest zakończona; przed zmianą rotacji, zapisem do framebufferu, utrzymywaniem aktywności lub sleep/wake uzyskać osobną zgodę. Następny najmniejszy test może wyświetlić pojedynczy statyczny obraz przez `eips`, z ustalonym wcześniej sposobem powrotu do ekranu KUAL. Test landscape i cykl odświeżania pozostają osobnymi krokami.
 
 ## Źródła
 
@@ -71,3 +90,5 @@ Nie instalować żadnego screensavera. Jeżeli użytkownik chce kontynuować bad
 - Cheng, [Kindle Custom Screensaver README](https://github.com/chengandre/kindle-custom-screensaver/blob/main/README.md) — firmware, urządzenia testowe, instalacja, działanie i binaria hard-float.
 - Cheng, [runtime i skrypty screensavera](https://github.com/chengandre/kindle-custom-screensaver/tree/main/src/scripts) — mechanizm daemon/Blanket opisany jako niezweryfikowany pod kątem współpracy z KWebBrew na KT4.
 - KindleModding, [KWebBrew README](https://github.com/KindleModding/KWebBrew/blob/d63656856fe11caf0f1b92ed7e703452cd841ec6/README.md) — lokalne aplikacje HTML i możliwości/ograniczenia API.
+- [Paperwhite Weather: klient urządzenia](https://github.com/estcarisimo/paperwhite-weather/blob/main/kindle/paperwhite.sh) i [weryfikacja urządzenia](https://github.com/estcarisimo/paperwhite-weather/blob/main/docs/DEVICE.md) — natywny precedens sprawdzony na PW3, nie KT4.
+- [Home Assistant thread](https://community.home-assistant.io/t/kindle-e-ink-home-info-display/378002) and [Kindle-KUAL-Dashboard](https://github.com/HerrRiebmann/Kindle-Kual-Screensaver) — KUAL/FBInk always-on approach, Paperwhite not KT4.
