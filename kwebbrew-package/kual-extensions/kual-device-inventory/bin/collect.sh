@@ -62,6 +62,31 @@ if ! {
         fi
     done
 
+    printf '\n[on-device-dashboard-tools]\n'
+    for tool in wget curl timeout dd od nohup setsid start stop awk grep sed tr \
+        busybox python python3 jq convert magick file; do
+        tool_path="$(command -v "$tool" 2>/dev/null)"
+        if [ -n "$tool_path" ]; then
+            printf '%s: %s\n' "$tool" "$tool_path"
+        else
+            printf '%s: absent\n' "$tool"
+        fi
+    done
+    printf '\n[touch-event-handlers]\n'
+    if [ -r /proc/bus/input/devices ]; then
+        awk '
+            /^N: Name=/ { name = $0 }
+            /^H: Handlers=/ {
+                if (tolower(name) ~ /touch|cyttsp/) {
+                    print name
+                    print $0
+                }
+            }
+        ' /proc/bus/input/devices
+    else
+        printf '[input device report not readable]\n'
+    fi
+
     printf '\n[framebuffer-info]\n'
     if [ -x /usr/sbin/eips ]; then
         /usr/sbin/eips -i 2>&1

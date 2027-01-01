@@ -60,7 +60,7 @@ Odczytowy raport z fizycznego KT4 (FW 5.16.2.1.1) potwierdził framebuffer `mxc_
 
 To potwierdza, że dostępne są elementy do dalszego, kontrolowanego testu natywnego renderowania. Nie potwierdza landscape, możliwości bezpiecznej zmiany rotacji, działania keep-awake ani odzyskiwania po błędzie. Inwentaryzacja nie zmieniła stanu ekranu ani zasilania.
 
-**Wniosek:** jeżeli wymogiem jest obraz pogodowy widoczny na panelu również między odświeżeniami, sensownym badaniem jest osobny natywny renderer/daemon, nie custom screensaver. Najpierw wymagane są wyłącznie odczytowe pomiary KT4, potem test jednego statycznego obrazu i procedury odzyskiwania. Nie wykonywać jailbreaka, zatrzymywać frameworka ani zmieniać systemu bez odrębnej decyzji użytkownika.
+**Wniosek:** jeżeli wymogiem jest obraz pogodowy widoczny na panelu również między odświeżeniami, sensownym badaniem jest osobny natywny renderer, nie custom screensaver. Inwentaryzacja jest zakończona; pierwszy, nieinwazyjny test KUAL pobiera CSV i rysuje tekst, bez zmiany trybu ekranu. Nie wykonywać jailbreaka, zatrzymywać frameworka ani zmieniać systemu bez odrębnej decyzji użytkownika.
 
 ## Możliwość generowania obrazu pogodowego
 
@@ -75,11 +75,25 @@ To potwierdza, że dostępne są elementy do dalszego, kontrolowanego testu naty
 | 1. Dashboard jako aktywna aplikacja KWebBrew | Niska; działa już na urządzeniu według informacji użytkownika | Pogoda aktualizuje się tylko gdy aplikacja działa/urządzenie jest aktywne; UI nadal wymaga testu po poprawkach | **Rekomendowany bez zmian systemowych** |
 | 2. Statyczny ekran uśpienia, obraz aktualizowany przed sleep | Średnia | Wymaga zgodnego screensavera; nie ma potwierdzonego dla KT4 5.16.2.1.1. Aktualizacja obrazu musiałaby być ręczna lub używać dodatkowego komponentu | **Nie wdrażać obecnie** |
 | 3. Dashboard aktywny + obraz pogodowy podczas sleep | Wysoka | Wymaga zgodnego screensavera oraz pewnego mechanizmu zapisu obrazu; działałby na ostatnich danych sprzed sleep, bez odświeżania w czasie sleep | **Nie wdrażać obecnie** |
-| 4. Uprzywilejowany natywny dashboard, okresowe odświeżanie i sleep pomiędzy cyklami | Wysoka | Odczyt fizycznego KT4 potwierdził `eips` i framebuffer; rotacja, renderowanie oraz bezpieczne `start`/`stop` nie są przetestowane | **Rozważyć kontrolowany test statycznego obrazu po osobnej zgodzie** |
+| 4. Uprzywilejowany natywny dashboard, okresowe odświeżanie i sleep pomiędzy cyklami | Wysoka | Renderowanie tekstu oraz bezpieczne `start`/`stop` potwierdzono; rotacja i sleep pomiędzy cyklami nie są przetestowane | **Rozważyć osobne badanie landscape** |
+
+Wymaganie użytkownika: pobieranie pogody i renderowanie muszą działać na Kindle'u. Renderer
+PNG lub serwer działający na komputerze w LAN nie jest docelową architekturą. Inwentaryzacja
+potwierdziła `curl`/`wget`, `awk`/BusyBox i `eips`, ale nie wykazała `jq`, Pythona ani
+narzędzi do tworzenia obrazów. Użytkownik uruchomił test KUAL CSV/`awk`/`eips`; raport
+wykazał błąd rysowania poza zakresem wierszy `eips`. Pierwszy Start nie znalazł KWS Screen
+Guard; po poprawieniu danych pętla wykonała dwa udane odświeżenia w odstępie 30 sekund,
+a Stop przywrócił ustawienie. Raport wykazał, że znak `%` nie występuje w czcionce
+Kindle'a, więc parser pomija go w wartościach procentowych. Domyślny interwał ustawiono
+na 30 minut.
 
 ## Najmniejszy sensowny kolejny krok
 
-Nie instalować screensavera. Odczytowa inwentaryzacja KT4 jest zakończona; przed zmianą rotacji, zapisem do framebufferu, utrzymywaniem aktywności lub sleep/wake uzyskać osobną zgodę. Następny najmniejszy test może wyświetlić pojedynczy statyczny obraz przez `eips`, z ustalonym wcześniej sposobem powrotu do ekranu KUAL. Test landscape i cykl odświeżania pozostają osobnymi krokami.
+Nie instalować screensavera. Odczytowa inwentaryzacja i testy pobierania/Start/Stop są
+zakończone. Następny krok to skopiowanie zaktualizowanego `weather.conf` z interwałem
+30 minut i nazwy akcji z `menu.json` na Kindle'a. Przed zmianą rotacji, zatrzymaniem
+Frameworka lub sleep/wake potrzebna jest osobna procedura odzyskiwania. Landscape
+i czysty fullscreen pozostają niepotwierdzone.
 
 ## Źródła
 

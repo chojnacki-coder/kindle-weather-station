@@ -4,12 +4,19 @@ Pakiet aplikacji v0.2.0 dla KWebBrew v1.2.1. Zawiera lokalne pliki dashboardu i 
 
 ## Instalacja
 
-1. Rozpakuj `kwebbrew-weather-app.zip` na komputerze.
-2. Skopiuj katalog `apps/pl.kindle.weather` do katalogu `apps` w pamięci Kindle przez USB.
-3. Sprawdź, czy aplikacja znajduje się obok pozostałych aplikacji KWebBrew.
-4. Otwórz lub ponownie otwórz KWebBrew i wybierz **Kindle Weather Station**.
+1. Na komputerze rozpakuj aktualny `kwebbrew-weather-app.zip`.
+2. Podłącz Kindle'a kablem USB i otwórz jego pamięć jako dysk.
+3. Odszukaj katalog `apps` KWebBrew — ten, w którym są już pozostałe aplikacje KWebBrew.
+4. Skopiuj do niego cały katalog `apps/pl.kindle.weather` z rozpakowanej paczki. Jeśli aktualizujesz wcześniejszą instalację, najpierw zachowaj jej kopię na komputerze.
+5. Bezpiecznie wysuń Kindle'a, odłącz USB, otwórz KWebBrew i wybierz **Kindle Weather Station**.
 
 Nie uruchamiaj aplikacji przez przeglądarkę komputera ani przez lokalny serwer. Pakiet nie wymaga zmian w MKK ani dodatkowego serwera.
+
+### Utrzymanie ekranu aktywnego
+
+Sama aplikacja KWebBrew nie wyłącza wygaszacza. Opcjonalnie skopiuj osobny katalog `kual-extensions/kws-screen-guard` z repozytorium do katalogu `extensions` w pamięci Kindle'a. Po bezpiecznym wysunięciu otwórz KUAL, wybierz **KWS Screen Guard → Keep screen awake**, a następnie uruchom pogodę z KWebBrew. Po zakończeniu opuść aplikację i użyj w KUAL **Restore previous screen setting**. Nie zostawiaj blokady aktywnej, jeśli kończysz korzystanie z urządzenia.
+
+Odświeżanie co 30 minut działa tylko wtedy, gdy aplikacja pozostaje aktywna; nie działa podczas uśpienia. KWebBrew nie gwarantuje czystego pełnego ekranu ani systemowej rotacji na KT4.
 
 ## Dane i konfiguracja
 
@@ -22,7 +29,11 @@ Widok docelowy jest ustawiony na landscape. Przy pionowym viewportcie dashboard 
 KWebBrew nie zapewnia natywnego fullscreen ani poziomej rotacji na KT4. Do sprawdzenia
 renderowania bezpośrednio przez `eips` przygotowano osobne, statyczne
 [KWS Native Preview](kual-extensions/kws-native-preview/README.md). To tylko wzorzec testowy, nie
-pogodynka i nie zmienia ustawień urządzenia.
+pogodynka i nie zmienia ustawień urządzenia. [KWS Native Weather Probe](kual-extensions/kws-native-weather-probe/README.md)
+potwierdziło lokalne pobieranie CSV, wyświetlanie tekstu i dwa udane cykle odświeżania.
+Domyślny interwał to 30 minut; opcjonalny Start/Stop korzysta z odwracalnego Screen Guard.
+KUAL nadal pozostaje widoczny; to jeszcze nie jest pełnoekranowa pogodynka ani landscape.
+Wariant docelowy nie będzie zależny od serwera w LAN.
 
 ## Zawartość
 

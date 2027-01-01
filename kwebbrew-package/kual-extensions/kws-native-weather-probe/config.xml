@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension>
+    <information>
+        <name>KWS Native Weather Probe</name>
+        <version>0.1</version>
+        <author>Kindle Weather Station</author>
+        <id>KWS-NATIVE-WEATHER-PROBE</id>
+    </information>
+    <menus>
+        <menu type="json">menu.json</menu>
+    </menus>
+</extension>

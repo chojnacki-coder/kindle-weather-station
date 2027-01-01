@@ -7,7 +7,5 @@ bez zmiany nazwy do `/mnt/us/extensions/` na Kindle'u.
 | --- | --- |
 | [KWS Device Inventory](kual-device-inventory/README.md) | Zbiera raport diagnostyczny tylko do odczytu. |
 | [KWS Screen Guard](kws-screen-guard/README.md) | Tymczasowo blokuje wygaszacz i pozwala przywrócić poprzednie ustawienie. |
-| [KWS Native Preview](kws-native-preview/README.md) | Statyczny test renderowania obrazu przez `eips`; nie wyświetla pogody. |
-
-Pakiet instalacyjny testu obrazu znajduje się w katalogu nadrzędnym jako
-`kws-native-preview.zip`.
+| [KWS Native Preview](kws-native-preview/README.md) | Test mapowania framebufferu przez `eips` w dwóch rozmiarach; nie wyświetla pogody ani nie zmienia rotacji. |
+| [KWS Native Weather Probe](kws-native-weather-probe/README.md) | Pobiera CSV i rysuje tekst; domyślnie odświeża co 30 minut przez odwracalny Screen Guard. |

@@ -1,42 +1,45 @@
-# Poprawa interfejsu Kindle Weather Station
+# Ekran „Dzisiaj” — Kindle Weather Station
 
-## Zakres
+## Cel i zakres
 
-Poprawki dotyczą wyłącznie kopii w `apps/pl.kindle.weather/`. Nie zmieniają logiki pobierania danych, Open-Meteo, cache, zapisu lokalizacji ani plików źródłowych aplikacji.
+Pakiet `apps/pl.kindle.weather/` udostępnia jednookienkowy, monochromatyczny dashboard z bieżącą pogodą i lokalnymi rekomendacjami. Zawiera też szczegółowe prognozy w rozwijanej sekcji. Źródła aplikacji i kopia KWebBrew są utrzymywane równolegle.
 
-## Zmiany układu
+## Zawartość ekranu
 
-- Widok korzysta z pełnej szerokości dostępnego viewportu; na ekranach węższych niż 680 px bieżąca pogoda i jakość powietrza są układane pionowo, zamiast ścieśniać tekst w dwóch kolumnach.
-- Typografia bazowa i etykiety są większe, kontrast tekstu drugorzędnego został zwiększony, a temperatura i AQI są mocniej wyróżnione.
-- Przyciski oraz pole lokalizacji mają co najmniej 42 px wysokości.
-- Parametry bieżącej pogody pozostają zwarte w siatce; na bardzo wąskim ekranie przechodzą do dwóch kolumn.
-- Sześć najbliższych godzin pozostaje w jednej tabeli na ekranie około 600 px szerokości. Na ekranach do 420 px karty układają się po trzy w rzędzie, bez poziomego przewijania.
-- Prognoza pięciodniowa zachowuje tabelę z ustalonymi szerokościami kolumn. Sekcje mają czytelne obramowania i separatory, bez animacji i gradientów.
-- CSS używa tabel, float i inline-block, zgodnie z ostrożnym podejściem do starszego WebKit używanego przez Kindle; nie wprowadzono Flexbox ani Grid.
+- Dwie kolumny: bieżące warunki po lewej; opis dnia, ubiór, bieganie i aktywność na zewnątrz po prawej.
+- Temperatura, odczuwalna temperatura, wilgotność, wiatr, porywy, opady, minimum i maksimum dnia.
+- Rekomendacje ubioru oraz ocena biegania w skali 0–100; brakujące dane nie są traktowane jak wynik zerowy.
+- Pory dnia są porównywane tylko wtedy, gdy prognoza godzinowa zawiera zarówno godziny poranne (06–11), jak i popołudniowe (12–17), a średnia różnica wynosi co najmniej 3°C.
+- Brak AQI, UV lub innych czynników bezpieczeństwa wyświetla „Ocenę ograniczoną” albo „Brak pełnej oceny”; nie jest pokazywany komunikat sugerujący kompletną ocenę aktywności.
+- Szczegółowa prognoza pozostaje dostępna w zwijanej sekcji, bez zajmowania głównego ekranu.
+- Na wąskim viewportcie układ przechodzi do jednej kolumny. Gdy przeglądarka pozostaje w pionowym viewportcie, klasa landscape obraca dashboard o 90°; orientacja i czytelność muszą być jeszcze sprawdzone na urządzeniu.
 
-## Testowanie
+## Wstępne reguły rekomendacji
 
-### Test lokalny w przeglądarce
+Reguły działają lokalnie, bez AI ani dodatkowego serwera. To heurystyki do testów, nie certyfikowana porada zdrowotna.
 
-1. Uruchom aplikację pakietową w przeglądarce z realistycznymi danymi bieżącymi, godzinowymi, pięciodniowymi i jakości powietrza.
-2. Sprawdź viewporty `600 × 800`, `550 × 650` oraz wąski wariant `390 × 700`.
-3. Zweryfikuj, że `document.documentElement.scrollWidth` nie przekracza `clientWidth`, 6 godzin jest widocznych w poziomym rzędzie przy szerokości 600 px, a przyciski pozostają wygodne do dotyku.
-4. Sprawdź pionowe przewijanie, otwieranie panelu lokalizacji i brak nakładania się tekstu przy dłuższych nazwach warunków.
-5. Uruchom istniejący runner testów aplikacji. Testy JS chronią logikę, ale nie są testem renderowania urządzenia.
+### Wynik biegania
 
-### Test na Kindle
+Wagi czynników: temperatura 25, wiatr 20, opady 20, europejski AQI 20, UV 15. Brakujący czynnik jest pomijany. Wynik jest ukrywany, gdy znane czynniki mają łącznie mniej niż 60 punktów wagi.
 
-Zmiana CSS nie była w tej pracy instalowana na urządzeniu. Jedynym miarodajnym testem zgodności renderera jest późniejsze ręczne skopiowanie zaktualizowanej kopii aplikacji KWebBrew i sprawdzenie jej na KT4. Należy potwierdzić brak poziomego scrollbara, czytelność tekstu i działanie dotyku. Test desktopowy nie dowodzi zgodności z silnikiem WebKit Kindle ani zachowania originu `file://`.
+| Wynik | Kategoria |
+|---:|---|
+| 85–100 | Bardzo dobre |
+| 70–84 | Dobre |
+| 50–69 | Umiarkowane |
+| 30–49 | Trudne |
+| 0–29 | Niekorzystne |
 
-### Wynik bieżącej walidacji desktopowej
+Blokady bezpieczeństwa mają pierwszeństwo i ustawiają wynik na 0: burza WMO 95–99, AQI ≥ 80, porywy ≥ 60 km/h, temperatura ≤ −10°C lub ≥ 35°C, UV ≥ 8. Progi i wagi wymagają dalszego sprawdzenia w rzeczywistych warunkach.
 
-- Istniejący runner: **39/39 testów zaliczonych**.
-- Przy 600 × 800: brak poziomego przepełnienia; 6 kart godzinowych w jednym rzędzie; przyciski nagłówka 42 px.
-- Przy 550 × 650: brak poziomego przepełnienia; 6 kart godzinowych w jednym rzędzie.
-- Przy 390 × 700: brak poziomego przepełnienia; karty godzinowe układają się po 3.
-- Przy 600 × 800 pełna strona ma około 954 px wysokości, więc dolna część prognozy wymaga przewinięcia pionowego.
-- Aplikacja w przeglądarce desktopowej pobrała dane pogody i jakości powietrza. Nie jest to dowód, że KWebBrew/Kindle obsłuży te żądania identycznie.
+### Ubiór i aktywność na zewnątrz
 
-## Ograniczenia
+Ubiór wynika głównie z temperatury odczuwalnej i wiatru; wskazówka przeciwdeszczowa używa dostępnego prawdopodobieństwa opadu. Aktywność na zewnątrz uwzględnia ostrzeżenia o burzy, jakości powietrza, porywach, temperaturze i UV. Gdy wymagane dane są nieobecne, UI informuje o ograniczeniu oceny.
 
-Zachowanie symboli pogody zależy od czcionek dostępnych w firmware. Ograniczenia szerokości mogą powodować zawijanie opisów, szczególnie przy nietypowych lub długich tłumaczeniach. Dashboard pozostaje przewijalny w pionie, gdy panel lokalizacji jest otwarty albo ekran ma małą wysokość.
+## Walidacja
+
+- Testy JavaScript uruchamia się przez `tests/test-runner.html`; sprawdzają m.in. mapowanie danych, rekomendacje, brakujące dane oraz blokady bezpieczeństwa.
+- Desktopowy viewport 800 × 600 potwierdza dopasowanie dashboardu do wymiarów strony, ale nie zastępuje testu na Kindle.
+- Widok w viewportcie 600 × 800 pokazuje treść obróconą o 90°; fizyczne obrócenie urządzenia i zachowanie orientacji na KT4 nie są jeszcze zweryfikowane.
+- Pakiet nie został potwierdzony na urządzeniu. Po skopiowaniu na Kindle należy sprawdzić pełny ekran, orientację, czytelność, przewijanie, dotyk, odświeżanie i możliwość powrotu do interfejsu.
+- Test desktopowy nie dowodzi zgodności z historycznym WebKit Kindle ani działania żądań sieciowych z originu `file://`.

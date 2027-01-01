@@ -43,59 +43,109 @@
       <div id="location-results" class="location-results"></div>
     </section>
 
-    <section class="summary-row" aria-label="Aktualne warunki">
-      <section class="current panel">
-        <div class="current-main">
-          <div class="temperature" id="temperature">—</div>
-          <span id="current-weather-icon" class="weather-icon current-weather-icon" aria-hidden="true">·</span>
-          <div>
-            <div class="condition" id="condition">Pobieranie danych</div>
-            <div class="muted">Odczuwalna <span id="feels-like">—</span></div>
+    <section class="today-layout" aria-label="Dzisiejsza pogoda">
+      <div class="today-primary">
+        <section class="panel today-current" aria-label="Aktualne warunki">
+          <div class="current-main">
+            <div class="temperature" id="temperature">—</div>
+            <span id="current-weather-icon" class="weather-icon current-weather-icon" aria-hidden="true">·</span>
+            <div>
+              <div class="condition" id="condition">Pobieranie danych</div>
+              <div class="muted">Odczuwalna <span id="feels-like">—</span></div>
+            </div>
           </div>
-        </div>
-        <div class="metrics">
-          <div><span>Wilgotność</span><strong id="humidity">—</strong></div>
-          <div><span>Ciśnienie</span><strong id="pressure">—</strong></div>
-          <div><span>Wiatr</span><strong id="wind-speed">—</strong></div>
-          <div><span>Kierunek</span><strong id="wind-direction">—</strong></div>
-          <div><span>Porywy</span><strong id="wind-gusts">—</strong></div>
-          <div><span>Zachmurzenie</span><strong id="cloud-cover">—</strong></div>
-        </div>
-      </section>
+          <div class="today-range">
+            <span>DZIŚ</span>
+            <strong>Min <span id="today-min">—</span></strong>
+            <strong>Max <span id="today-max">—</span></strong>
+          </div>
+          <div class="today-metrics">
+            <div class="today-metric-row">
+              <div class="today-metric">
+                <span>WIATR</span>
+                <strong><span id="wind-speed">—</span> <span id="wind-direction">—</span></strong>
+              </div>
+              <div class="today-metric">
+                <span>PORYWY</span>
+                <strong id="wind-gusts">—</strong>
+              </div>
+            </div>
+            <div class="today-metric-row">
+              <div class="today-metric">
+                <span>OPADY</span>
+                <strong id="precipitation-probability">—</strong>
+              </div>
+              <div class="today-metric air-summary">
+                <span>POWIETRZE</span>
+                <strong><span id="aqi-value">—</span> · <span id="aqi-category">—</span></strong>
+              </div>
+            </div>
+          </div>
+          <div class="today-sun">
+            <span>Wschód <strong id="sunrise">—</strong></span>
+            <span>Zachód <strong id="sunset">—</strong></span>
+          </div>
+          <div class="visually-hidden" aria-hidden="true">
+            <span id="humidity">—</span>
+            <span id="pressure">—</span>
+            <span id="cloud-cover">—</span>
+            <span id="pm25-value">—</span>
+            <span id="pm10-value">—</span>
+          </div>
+        </section>
+      </div>
 
-      <section class="air panel" aria-labelledby="air-heading">
-        <h2 id="air-heading">Jakość powietrza</h2>
-        <div class="aqi-line">
-          <strong id="aqi-value">—</strong>
-          <span>European AQI</span>
+      <div class="today-guidance">
+        <section class="panel today-summary" aria-labelledby="today-summary-heading">
+          <h2 id="today-summary-heading">Co oznacza dzisiejsza pogoda?</h2>
+          <p id="today-summary">Czekam na dane pogodowe.</p>
+        </section>
+        <div class="guidance-row">
+          <section class="panel outfit-card" aria-labelledby="outfit-heading">
+            <h2 id="outfit-heading">Co założyć?</h2>
+            <strong id="outfit-items">—</strong>
+            <p id="outfit-advice" class="recommendation-copy">—</p>
+            <p id="outfit-rain" class="recommendation-note">—</p>
+            <p id="outfit-temperature-change" class="recommendation-note"></p>
+          </section>
+          <section class="panel running-card" id="running-card" aria-labelledby="running-heading">
+            <h2 id="running-heading">Bieganie</h2>
+            <div class="running-score-line">
+              <strong id="running-score">—</strong><span>/ 100</span>
+            </div>
+            <p id="running-category" class="running-category">Brak oceny</p>
+            <p id="running-warning" class="safety-warning"></p>
+            <p id="running-reason" class="recommendation-copy">—</p>
+            <p id="running-confidence" class="recommendation-note">Wiarygodność: —</p>
+          </section>
         </div>
-        <p id="aqi-category" class="aqi-category">Pobieranie…</p>
-        <div class="pollutants">
-          <div><span>PM2.5</span><strong id="pm25-value">—</strong></div>
-          <div><span>PM10</span><strong id="pm10-value">—</strong></div>
-        </div>
-        <p class="cache-note">Dane: <span id="air-age">—</span></p>
-      </section>
-    </section>
-
-    <section class="panel forecast-hourly" aria-labelledby="hourly-heading">
-      <h2 id="hourly-heading">Najbliższe godziny</h2>
-      <div id="hourly-list" class="hourly-list"></div>
-    </section>
-
-    <section class="panel forecast-daily" aria-labelledby="daily-heading">
-      <h2 id="daily-heading">Prognoza na 5 dni</h2>
-      <div class="daily-head"><span>Dzień</span><span>Warunki</span><span>Min / maks.</span><span>Opad</span></div>
-      <div id="daily-list"></div>
+        <section class="panel outdoor-card" aria-labelledby="outdoor-heading">
+          <h2 id="outdoor-heading">Spacer i aktywność na zewnątrz</h2>
+          <strong id="outdoor-category">Brak oceny</strong>
+          <p id="outdoor-warning" class="recommendation-copy">—</p>
+        </section>
+      </div>
     </section>
 
     <footer class="footer">
-      <span>Wschód <strong id="sunrise">—</strong></span>
-      <span>Zachód <strong id="sunset">—</strong></span>
       <span id="connection-status">Oczekiwanie na dane</span>
       <span id="weather-age" class="cache-note">—</span>
+      <span id="air-age" class="cache-note">—</span>
       <span id="refresh-message" role="status"> </span>
     </footer>
+
+    <details class="forecast-details">
+      <summary>Prognoza szczegółowa</summary>
+      <section class="panel forecast-hourly" aria-labelledby="hourly-heading">
+        <h2 id="hourly-heading">Najbliższe godziny</h2>
+        <div id="hourly-list" class="hourly-list"></div>
+      </section>
+      <section class="panel forecast-daily" aria-labelledby="daily-heading">
+        <h2 id="daily-heading">Prognoza na 5 dni</h2>
+        <div class="daily-head"><span>Dzień</span><span>Warunki</span><span>Min / maks.</span><span>Opad</span></div>
+        <div id="daily-list"></div>
+      </section>
+    </details>
   </main>
   <script src="config.local.js"></script>
   <script src="js/config.js"></script>
@@ -103,6 +153,7 @@
   <script src="js/location.js"></script>
   <script src="js/weather.js"></script>
   <script src="js/air-quality.js"></script>
+  <script src="js/recommendations.js"></script>
   <script src="js/geocoding.js"></script>
   <script src="js/cache.js"></script>
   <script src="js/app.js"></script>

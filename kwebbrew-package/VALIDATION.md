@@ -32,11 +32,11 @@ Sprawdzenia zakończyły się powodzeniem:
 
 - Manifest jest poprawnym JSON-em; jego `id`, wersja formatu i `entrypoint` odpowiadają pakietowi.
 - Ikona jest poprawnym SVG-em, a manifest oraz wszystkie lokalne odwołania HTML wskazują istniejące pliki.
-- 11 z 12 plików runtime ma identyczną zawartość jak bieżące pliki źródłowe; `css/style.css` jest celowo dostosowany tylko w kopii KWebBrew.
-- ZIP zawiera 14 plików pod `apps/pl.kindle.weather/` i używa przenośnych separatorów `/`.
-- Istniejący test runner projektu: **39/39 testów zaliczonych**.
-- Przy viewportcie 800 × 600 nie ma poziomego ani pionowego przepełnienia; mieści się 6 kart godzinowych i 5 wierszy prognozy.
-- Przy viewportcie 600 × 800 obrót CSS mieści się dokładnie w viewportcie 600 × 800; dashboard pozostaje obrócony, dopóki użytkownik fizycznie nie obróci Kindle'a.
+- Pliki HTML i JavaScript aplikacji są zgodne ze źródłami; `css/style.css` jest celowo dostosowany w kopii KWebBrew do starszego WebKit.
+- ZIP zawiera 15 plików pod `apps/pl.kindle.weather/` i używa przenośnych separatorów `/`.
+- Istniejący test runner projektu: **40/40 testów zaliczonych**.
+- Przy viewportcie 800 × 600 dokument i dashboard mieszczą się bez przewijania.
+- Przy viewportcie 600 × 800 obrót CSS wypełnia viewport; treść jest obrócona i wymaga fizycznego obrócenia Kindle'a do odczytu poziomego.
 - KUAL `config.xml` i `menu.json` parsują się, a akcje wskazują istniejące skrypty; oba skrypty przechodzą `bash -n`.
 - Oba API pogodowe zwróciły dane w przeglądarce desktopowej.
 

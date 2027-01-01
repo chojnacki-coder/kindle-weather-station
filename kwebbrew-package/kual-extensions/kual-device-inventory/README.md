@@ -72,7 +72,10 @@ zapisuje niczego w ścieżkach systemowych.
 
 Raport zawiera firmware/kernel, informacje o framebufferze, możliwe atrybuty rotacji,
 dostępne narzędzia, odczyt właściwości `powerd` oraz dostęp do wybranych ścieżek
-zasilania/RTC. Skrypt nie wywołuje setterów, nie obraca ekranu, nie rysuje po
+zasilania/RTC. W sekcji `on-device-dashboard-tools` sprawdza obecność narzędzi, które mogą
+być potrzebne do pobierania danych, parsowania JSON i renderowania na samym Kindle'u, a
+`touch-event-handlers` podaje mapowanie kontrolera dotyku. To tylko odczyt nazw i ścieżek;
+skrypt nie nasłuchuje dotyku, nie wywołuje setterów, nie obraca ekranu, nie rysuje po
 framebufferze, nie zatrzymuje usług i nie usypia urządzenia.
 
 ## Usunięcie rozszerzenia

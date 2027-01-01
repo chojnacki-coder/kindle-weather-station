@@ -133,6 +133,34 @@
     }
   }
 
+  function renderTodayGuidance() {
+    var weather = weatherState.data;
+    var day = weather && weather.daily && weather.daily.length ? weather.daily[0] : null;
+    var guidance = KWSRecommendations.evaluate(weather, airState.data);
+    var runningCard = byId("running-card");
+    text("today-min", day ? formatNumber(day.temperature_min, "°") : "—");
+    text("today-max", day ? formatNumber(day.temperature_max, "°") : "—");
+    text("precipitation-probability",
+      guidance.precipitationProbability === null ? "—" :
+        formatNumber(guidance.precipitationProbability, "%"));
+    text("today-summary", guidance.summary);
+    text("outfit-items", guidance.outfit.items);
+    text("outfit-advice", guidance.outfit.advice);
+    text("outfit-rain", guidance.outfit.rain);
+    text("outfit-temperature-change", guidance.outfit.temperatureChange);
+    text("running-score", guidance.running.score === null ? "—" : guidance.running.score);
+    text("running-category", guidance.running.category);
+    text("running-warning", guidance.running.warning);
+    text("running-reason", guidance.running.reason);
+    text("running-confidence", "Wiarygodność: " + guidance.running.confidence);
+    text("outdoor-category", guidance.outdoor.category);
+    text("outdoor-warning", guidance.outdoor.warning);
+    if (runningCard) {
+      runningCard.className = "panel running-card" +
+        (guidance.running.blocked ? " safety-blocked" : "");
+    }
+  }
+
   function render() {
     var current;
     var data;
@@ -201,6 +229,7 @@
       statusParts.push("Powietrze: wyłączone");
     }
     text("connection-status", statusParts.join(" · "));
+    renderTodayGuidance();
     updateClockAndAges();
     daily = byId("daily-list");
     if (daily) { daily.setAttribute("aria-live", "off"); }

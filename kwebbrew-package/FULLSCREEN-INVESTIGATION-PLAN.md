@@ -17,11 +17,14 @@ Nie należy utożsamiać wypełnienia obszaru HTML z pełnym ekranem urządzenia
 - KWebBrew dokumentuje lokalne aplikacje HTML i ich launcher, ale nie dokumentuje API do przełączania orientacji ani ukrywania interfejsu przeglądarki.
 - Poprawiony dashboard nie ma poziomego przepełnienia w sprawdzonych desktopowych viewportach; cała strona jest wyższa niż 800 px i przewija się pionowo.
 - Test desktopowy nie potwierdza zachowania Experimental Browser na KT4.
+- Statyczny test KUAL `KWS Native Preview` potwierdził rysowanie PNG przez `eips`, ale użytkownik zgłosił nakładanie się interfejsu, przycięcie obrazu i problem z opuszczeniem ekranu. Nie dowodzi to obsługi landscape ani bezpiecznego przejęcia ekranu.
+- KWS Native Weather Probe pobrał pogodę. Log z 1 stycznia 2027 potwierdził dwie nieudane próby 30-sekundowej pętli, po czym Stop przywrócił `preventScreenSaver=0`. Raport wskazał konkretną przyczynę: znak `%` nie jest dostępny w czcionce `eips`; parser pomija ten znak przy wyświetlaniu wartości procentowych.
 
 ## Nowe ustalenia: ekran stale widoczny i odświeżany
 
 Użytkownik potwierdził urządzenie **Kindle Basic 10 (KT4), firmware 5.16.2.1.1** i wybrał do zbadania wariant systemowy. To zgoda na badanie, nie na jailbreak, instalację ani modyfikację urządzenia.
 
+- Wymaganie architektoniczne użytkownika: pobieranie danych i renderowanie dashboardu mają odbywać się na Kindle'u. Serwer renderujący w LAN ani stale działający komputer nie są akceptowaną zależnością.
 - Repozytorium KWebBrew zostało zarchiwizowane 2 stycznia 2025 r. Jego README opisuje aplikacje HTML i ograniczenia lokalnego dostępu do plików, ale nie opisuje API do blokowania uśpienia, fullscreen ani zmiany orientacji.
 - Instrukcja KUAL wymienia KT4 i firmware 5.9+ jako wymagające wariantu Booklet; dla KT4 wskazuje patched Booklet. Najnowszy wpis w snapshots wymienia KUAL 2.7.37 i MRPI 1.7.N r19303. Użycie MRPI r19303 przy FW 5.16.2.1.1 opisano na PW3, ale nie znaleziono potwierdzenia na KT4.
 - Istnieje niezależny, natywny precedens: [Paperwhite Weather](https://github.com/estcarisimo/paperwhite-weather) steruje Kindle z procesu shell, rysuje PNG przez `eips`, zmienia orientację i używa właściwości `powerd` `preventScreenSaver`. Autor dokumentuje test na **Paperwhite 3**, nie KT4, mimo tego samego numeru firmware. To dowód na wykonalność wzorca na innym modelu, a nie potwierdzenie zgodności z KT4.
@@ -31,7 +34,7 @@ Użytkownik potwierdził urządzenie **Kindle Basic 10 (KT4), firmware 5.16.2.1.
 - Sterowanie `powerd`, framebufferem i `eips` wymaga natywnego, uprzywilejowanego procesu. Nie da się go dodać do zwykłego JavaScriptu KWebBrew. Zatrzymanie frameworka/systemowego GUI może być częścią takiego wariantu i zmienia zachowanie urządzenia.
 - Orientację poziomą można uzyskać przez framebuffer lub przygotowanie obrazu w odpowiedniej rotacji; CSS `transform` nie przełącza orientacji systemu. Obsługa orientacji, dotyku i kolejności obrotu musi być sprawdzona na KT4.
 
-**Wniosek roboczy:** pełny ekran, landscape, stała widoczność i automatyczne odświeżanie są prawdopodobnie osiągalne jako osobny, natywny dashboard dla jailbreakowanego Kindle, a nie jako sama aplikacja KWebBrew. Zgodność z KT4 pozostaje niepotwierdzona. Nie instalować portu screensavera ani skryptów przeznaczonych dla PW3/KT3 bez kontroli sprzętu.
+**Wniosek roboczy:** pełny ekran, landscape, stała widoczność i automatyczne odświeżanie mogą wymagać osobnego natywnego dashboardu uruchamianego na Kindle'u. Statyczny PNG przez `eips` działał, ale obraz nie dawał jeszcze czystego, łatwego do opuszczenia fullscreen. Użytkownik potwierdził, że CSV/`awk`/`eips` pobiera pogodę, a KUAL pozostaje obsługiwalny. Pętla wystartowała co 30 sekund i Stop przywrócił `preventScreenSaver=0`, ale raport ujawnił, że czcionka `eips` nie zawiera znaku `%`; parser pomija ten znak w wartościach wilgotności i opadów. Nie zakładać serwera w LAN ani nie instalować portu screensavera lub skryptów przeznaczonych dla PW3/KT3 bez kontroli sprzętu.
 
 ### Wyniki odczytowej inwentaryzacji KT4
 
@@ -39,12 +42,13 @@ Raport z urządzenia z 31 grudnia 2026 potwierdza:
 
 - Kindle 5.16.2.1.1, kernel Linux 4.1.15-lab126, ARMv7, uruchomiony jako root.
 - Sterownik `mxc_epdc_fb`; `eips` i `lipc-get-prop`/`lipc-set-prop` są dostępne. FBInk i `rtcwake` nie są zainstalowane.
+- Odczytowa lista narzędzi potwierdziła `curl`, `wget`, `awk` i BusyBox; `jq`, Python, `convert`, `magick` i `fbink` są nieobecne. Open-Meteo odpowiada na `format=csv`, więc prototyp może ominąć parser JSON i renderować tekst lokalnie przez `eips`.
 - Framebuffer ma 600×800 pikseli, 8 bpp i `rotate=3`. Atrybut sysfs `rotate` jest czytelny, ale nie zapisano do niego. Numer `3` sam w sobie nie potwierdza, że landscape można włączyć bezpiecznie.
 - `powerd.state` ma wartość `active`, a `powerd.preventScreenSaver` ma wartość `0`. Właściwość `screenSaverTimeout` nie istnieje na tym urządzeniu.
 - `/sys/power/state` i ścieżki RTC są czytelne i zgłaszane jako zapisywalne. To wyłącznie wynik kontroli uprawnień — żadna z tych ścieżek nie była zapisywana ani testowana.
 - Urządzenie zgłasza kontroler dotyku `cyttsp5_mt`.
 
-**Wniosek po inwentaryzacji:** KT4 ma natywny renderer `eips` i interfejsy potrzebne do dalszych badań, ale nie potwierdzono jeszcze ani landscape, ani utrzymywania ekranu aktywnego, ani cyklu sleep/wake. FBInk nie jest dostępny. Nie ustawiaj `preventScreenSaver`, nie zmieniaj rotacji i nie zapisuj do `/sys/power/state`/RTC w ramach samej inwentaryzacji.
+**Wniosek po inwentaryzacji:** KT4 ma `eips` i lokalne narzędzia wystarczające do jednorazowego testu pobrania CSV i rysowania tekstu, ale nie potwierdzono landscape, automatycznego odświeżania ani bezpiecznego przejęcia/oddania ekranu. FBInk nie jest dostępny. Nie ustawiaj `preventScreenSaver`, nie zmieniaj rotacji i nie zapisuj do `/sys/power/state`/RTC w ramach samej inwentaryzacji.
 
 ## Proponowana kolejność
 
@@ -72,13 +76,17 @@ Raport z urządzenia z 31 grudnia 2026 potwierdza:
 - Jeżeli system nie oferuje takiej opcji, nie zakładać, że `screen.orientation`, meta tag lub API z nowszej przeglądarki Kindle są dostępne.
 - Nie stosować `transform: rotate(90deg)` bez osobnego testu: obraca zawartość, nie ekran, może pogorszyć dopasowanie i mapowanie dotyku.
 
-### 5. Test systemowego renderera — dopiero po osobnej zgodzie
+### 5. Test systemowego renderera
 
-- Po osobnej zgodzie najpierw ręcznie wyświetlić jeden statyczny, testowy obraz i sprawdzić geometrię, kontrast oraz odświeżenie E-Ink. Nie zmieniać firmware ani partycji systemowej.
-- Oddzielnie ustalić, czy rotację można zmienić przez `eips` lub sterownik, oraz jak przywrócić bieżące ustawienie `rotate=3`. Nie zakładać, że wartość `3` oznacza żądany landscape.
-- Dopiero po potwierdzeniu zgodności osobno zaprojektować proces odświeżania: pobranie PNG, sprawdzenie błędu/cache, rysowanie pełne/częściowe i kontrolowany sen/wybudzenie.
-- Zdefiniować jawne `start`/`stop` i awaryjne przywrócenie ekranu/UI; `preventScreenSaver` musi być przywracane przy zatrzymaniu.
-- Zmierzyć baterię i sprawdzić działanie bez sieci. Nie zakładać, że przeglądarka albo JavaScript działa podczas uśpienia.
+- Statyczny test obrazu i test CSV/`awk`/`eips` zostały wykonane. Po usunięciu
+  nieobsługiwanego znaku `%` log potwierdził dwa udane odświeżenia w 30-sekundowym
+  teście; Stop poprawnie przywrócił ustawienie wygaszacza.
+- Domyślny interwał w źródłach przywrócono do 1800 sekund. Skopiować zaktualizowany
+  `weather.conf` i `menu.json` na Kindle'a; landscape pozostaje osobnym badaniem.
+- Landscape i mechanizm bezpiecznej zmiany/przywrócenia `rotate=3` pozostają osobnym
+  badaniem. Nie zakładać, że wartość `3` oznacza żądany landscape.
+- Zmierzyć baterię i sprawdzić działanie bez sieci. Nie zakładać, że przeglądarka albo
+  JavaScript działa podczas uśpienia.
 
 ### 6. Decyzja architektoniczna
 

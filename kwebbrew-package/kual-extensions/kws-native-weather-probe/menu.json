@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "name": "KWS Native Weather Probe",
+      "priority": 1,
+      "items": [
+        {
+          "name": "Fetch and show weather sample",
+          "priority": 1,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kws-native-weather-probe/bin/show-weather.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Start automatic refresh",
+          "priority": 2,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kws-native-weather-probe/bin/start-auto-refresh.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Stop refresh and restore screen",
+          "priority": 3,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kws-native-weather-probe/bin/stop-auto-refresh.sh",
+          "exitmenu": false
+        }
+      ]
+    }
+  ]
+}

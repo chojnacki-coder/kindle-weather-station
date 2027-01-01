@@ -5,10 +5,17 @@
       "priority": 1,
       "items": [
         {
-          "name": "Show landscape screen test",
+          "name": "Calibrate 600x800 bitmap",
           "priority": 1,
           "action": "/bin/sh",
           "params": "/mnt/us/extensions/kws-native-preview/bin/show-test.sh",
+          "exitmenu": true
+        },
+        {
+          "name": "Calibrate 800x600 bitmap",
+          "priority": 2,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kws-native-preview/bin/show-landscape-test.sh",
           "exitmenu": true
         }
       ]
