@@ -148,6 +148,145 @@ Niepotwierdzono:
   odpowiedzi.
 - Ograniczenie: test nie uruchamia parsera na fizycznym Kindle ani `eips`.
 
+- Walidacja bezpieczeństwa Mesquite:
+  `kwebbrew-package/kual-extensions/mesquite-display-test/tests/security-validation.sh`
+- Wynik: zaliczony w środowisku hosta; symlinki nie były dostępne w tym
+  środowisku i zostały pominięte przez test.
+- Zakres: poprawny stan i backup, zmieniona ścieżka, zduplikowane pole,
+  dowiązania symboliczne w środowisku je obsługującym oraz przerwanie odczytu
+  rekordów po błędnym `integrity_check`.
+- Ograniczenie: test używa atrap SQLite/stat i nie potwierdza rejestracji,
+  renderowania ani wyjścia Mesquite na fizycznym KT4.
+
+- Diagnostyczny start Mesquite:
+  dodano wariant appmgrd oraz wariant bezpośredniego uruchomienia binarnego
+  Mesquite z raportem w katalogu głównym pamięci USB.
+- Status urządzenia: nie potwierdzono uruchomienia ani renderowania strony na
+  fizycznym KT4; wcześniejsza próba nie zmieniła ekranu.
+- Wynik kolejnego testu urządzeniowego:
+  akcje **Register test application**, **Start display test** i
+  **Write diagnostic report** zostały dostępne w menu KUAL, ale akcje
+  rejestracji i startu nie tworzyły swoich plików ani nie zmieniały ekranu.
+- Wynik diagnostycznego odczytu:
+  Mesquite, lipc-set-prop, sqlite3 i wymagane pliki pakietu są dostępne;
+  `/var/local/appreg.db` jest czytelny i zapisywalny;
+  stan rejestracji i wpisy `com.kws.MesquiteDisplayTest` były całkowicie
+  nieobecne.
+- Wniosek: na KT4 nie potwierdzono wykonania handlerów shell KUAL dla tego
+  PoC. Nie wdrażać kolejnych wariantów, dopóki znany jest powód, dla którego
+  akcje KUAL nie tworzą markerów ani nie wprowadzają rejestracji.
+- Szczegółowy wynik diagnostyczny 2027-01-01:
+  trace z Kindle wskazał błąd składni w [common.sh](/d:/CodeRepo/kindle-weather-station/kwebbrew-package/kual-extensions/mesquite-display-test/bin/common.sh)
+  w linii pętli bibliotek oraz błąd składni w [install.sh](/d:/CodeRepo/kindle-weather-station/kwebbrew-package/kual-extensions/mesquite-display-test/bin/install.sh)
+  w bloku początkowego zapisu raportu. Nie potwierdzono działania kodu na
+  Kindle, ale identyfikacja dotyczy bezpośrednio interpretacji skryptów.
+- Korekta PoC:
+  usunięto ryzykowną pętlę bibliotek z `common.sh`; kontrole zostały zapisane
+  jako sześć jawnych testów `-r`.
+  Początkowy blok grupujący w `install.sh` zastąpiono bezpośrednimi zapisami
+  `printf` i `date`.
+- Druga korekta PoC po trace urządzenia:
+  interpretacja `/bin/sh` Kindle zgłaszała błąd dla `case "$... " in`
+  w `common.sh` i `install.sh`, nawet gdy konstrukcja była zgodna z POSIX.
+  Wszystkie krytyczne gałęzie statusów i typów backupu zastąpiono
+  warunkami `if`/`elif`.
+  Pętle diagnostyczne i kontrola listy bibliotek również zastąpiono
+  funkcjami i bezpośrednimi wywołaniami.
+- Użytkownik załączył `kws-mesquite-register-debug.txt`,
+  `kws-mesquite-diagnostic.txt` oraz trace z wcześniejszego uruchomienia.
+  Wyniki potwierdzają integralną bazę (`integrity_check: ok`), brak stanu i
+  rekordów rejestracji, dostępność wymaganych binariów/bibliotek oraz błędy
+  parsowania `case` w wersjach plików znajdujących się wtedy na Kindle.
+  Te załączniki nie są wynikiem ponownego testu po ostatniej poprawce.
+- Nowszy trace z Kindle potwierdził błędy parsera także po uproszczeniu
+  konstrukcji shell. Przyczyną były zakończenia linii CRLF w
+  `common.sh`, `install.sh`, `start.sh` i `uninstall.sh`.
+  Wszystkie skrypty `.sh` rozszerzenia zostały znormalizowane do LF.
+  To nadal wymaga ponownego sprawdzenia na urządzeniu; `bash -n` i testy
+  hostowe nie potwierdzają parsera Kindle.
+- Po normalizacji shell scripts do LF diagnostyka fizycznego KT4 potwierdziła
+  `common.sh syntax status: 0` i `install.sh syntax status: 0`.
+- Pierwsza próba rejestracji zatrzymała się przed backupem: `/var/local`
+  należało do `framework:javausers` i wcześniejsza walidacja je odrzucała.
+  Próba katalogu w `/` również została odrzucona, bo root filesystem jest RO.
+- Read-only inwentaryzacja potwierdziła `/var/local` jako RW ext3,
+  `framework:javausers` (UID 9000/GID 150), `drwxrwsr-x`;
+  `appreg.db` ma `9000:150 -rw-rw-r--`. Grupa `javausers` ma zapis do
+  katalogu nadrzędnego i bazy. Kod akceptuje wyłącznie te dokładne metadane,
+  tworzy stan root-owned 0700 i kopie 0600. To nie izoluje przed grupą
+  `javausers`, której system już daje zapis do `appreg.db`.
+- Test hostowy potwierdził akceptację dokładnego układu KT4 i odrzucenie
+  zmienionych metadanych. Read-only test na urządzeniu potwierdził allowlistę.
+- Rejestracja Mesquite na fizycznym KT4 zakończyła się powodzeniem:
+  kopia `appreg.db` w
+  `/var/local/mesquite-display-test-state/appreg-install-20270101-190934-15558.db`
+  przeszła integrity check, zarejestrowano dokładnie jeden handler i dwie
+  właściwości, a stan `installed` zapisano jako root-owned 0600.
+  Kopia sprzed instalacji nie zawierała wpisu testowego.
+- Poprawne uruchomienie Mesquite, renderowanie strony i wyjście do KUAL nie są
+  potwierdzone. Wyniki hostowe nie dowodzą tych zachowań na KT4.
+- Pierwszy test **Start display test (appmgrd)** na KT4 zwrócił ekran
+  `Application Error`, po czym użytkownik wrócił do KUAL. `lipc-set-prop`
+  zakończył się statusem 0, co potwierdza tylko przyjęcie żądania przez
+  appmgrd; nie potwierdza uruchomienia Mesquite. Przygotowano nową, wyłącznie
+  read-only akcję KUAL do zebrania logów i manifestu. Nie uruchamiać ponownie
+  Mesquite ani wariantu direct przed analizą tych danych.
+- Pierwszy raport logów ograniczał skanowanie do ostatnich 250 linii, więc
+  mógł nie obejmować czasu startu. Skrypt poprawiono, aby przeszukiwał całe
+  dostępne logi pod kątem ID aplikacji, Mesquite, wyjątków i błędów; raport
+  zawiera też `Xorg.0.log`. Przyczyna `Application Error` pozostaje ustalona
+  jako nieznana.
+- Pełny raport read-only nie zawierał logów z ID `com.kws.MesquiteDisplayTest`;
+  wyjątki `ChromeBarController`/KWIS i proces Mesquite dla `com.lab126.stored`
+  nie wskazują jednoznacznie na KWS. Konfigurację PoC rozszerzono o Mesquite
+  `debug=yes` i messaging dla własnego ID oraz Pillow, zgodnie ze wzorcem
+  upstream WebLaunch. To hipoteza diagnostyczna, nie potwierdzony fix;
+  ponowny start nie został wykonany.
+- Dostarczony pełny raport `kws-mesquite-error-diagnostics.txt` nie zawierał
+  linii logów z ID aplikacji ani błędów Xorg; znalezione wyjątki systemowe
+  nie wskazywały przyczyny KWS. W tamtym raporcie config nadal był starą
+  wersją bez `debug=yes` i własnego ID w messaging.
+- Kolejny test KT4 (raport z 2027-01-01 19:25 UTC) zawiera już poprawioną
+  konfigurację z `debug=yes` i messaging dla własnego ID oraz Pillow.
+  appmgrd znalazł zarejestrowany handler, Mesquite wystartował i obsłużył
+  `load`, ale przejście `go` zakończyło się błędem:
+  `Content uri did not resolve to a valid local path`. appmgrd zgłosił
+  `appFailedInGo`, zakończył proces i wrócił do poprzedniego launchera.
+  To wskazuje na rozwiązanie lokalnej zawartości (w configu
+  `<content src="index.html"/>`), a nie na brak rejestracji. Read-only
+  diagnostyka potwierdziła, że config i strona są czytelne dla KUAL jako root;
+  nie potwierdza to dostępu użytkownika `framework` (UID 9000), pod którym
+  Mesquite próbuje uruchomić stronę. Zapytania diagnostyczne do `appreg.db`
+  zwróciły `database is locked`; raport nie dokonywał zmian. Zaktualizowano
+  **Write diagnostic report**, aby zebrał metadane katalogów ścieżki
+  `/mnt/us/.../app/bin` i plików. Najnowszy raport pokazuje wszystkie katalogi
+  i oba pliki jako root-owned z trybem `777`, a także dokładnie jeden handler
+  i dwie properties; wcześniejszy lock bazy był przejściowy. `config.xml`
+  przetestowano na urządzeniu z absolutnym URI
+  `file:///mnt/us/extensions/mesquite-display-test/app/bin/index.html`.
+  Rezultat pozostał identyczny: `Content uri did not resolve to a valid local
+  path`, następnie `appFailedInGo`; appmgrd wrócił do KUAL. Lokalny config
+  przywrócono do względnego `index.html`, zgodnego ze wzorcem upstream
+  WebLaunch. Obydwie postacie URI zawiodły na KT4; nie uruchamiać wariantu
+  direct, bo jego bezpieczne zamknięcie nie jest potwierdzone.
+- Przygotowano nową, odrębną stronę
+  `kwebbrew-package/apps/pl.kindle.weather/mesquite-probe.html` do testu
+  rozwiązywania content URI z katalogu, z którego działa KWebBrew. Nie zmienia
+  ona istniejącego dashboardu ani manifestu i ma przycisk wyjścia do KUAL
+  przez Pillow/appmgrd; działanie wyjścia nadal nie jest potwierdzone.
+  Świeży raport potwierdza, że konfiguracja z URI
+  `file:///mnt/us/apps/pl.kindle.weather/mesquite-probe.html` została
+  wdrożona, a próba ponownie zakończyła się błędem
+  `Content uri did not resolve to a valid local path`. Kolejny read-only
+  raport potwierdził obecność i odczyt `mesquite-probe.html`; plik oraz
+  katalogi `/mnt/us/apps/pl.kindle.weather` mają tryb `777`. Rejestracja
+  nadal ma dokładnie jeden handler i dwie properties. Brak pliku i zwykłe
+  uprawnienia ścieżki są wykluczone; przyczyna pozostaje w rozwiązywaniu
+  lokalnego content URI Mesquite na KT4. Nie powtarzać startów ani nie
+  uruchamiać wariantu direct bez nowej, uzasadnionej hipotezy.
+- Ograniczenie: desktopowy parser składni i testy bezpieczeństwa nie dowodzą
+  działania Mesquite ani powrotu do KUAL na urządzeniu.
+
 Poprzednie historyczne `40/40` nie należy traktować jako oddzielnego wyniku
 urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
 
