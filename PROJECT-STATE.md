@@ -97,6 +97,8 @@ Nieuzyskane lub częściowo:
 - działanie `fetch`, Promise i XHR w WebKit Kindle nie zostało potwierdzone
   dla tej wersji urządzenia;
 - pełny ekran i landscape nie są potwierdzonymi funkcjami KWebBrew.
+- Bieżący test fizyczny potwierdza, że dashboard KWebBrew nadal działa po
+  wycofaniu Mesquite, ale pozostaje pionowy i nie wypełnia ekranu.
 
 ## 6. Funkcje potwierdzone na fizycznym Kindle
 
@@ -294,6 +296,12 @@ Niepotwierdzono:
   a kopia utworzona przy wycofaniu w
   `/var/local/mesquite-display-test-state/appreg-uninstall-20270101-194918-22370.db`.
   Nie usuwać kopii ani katalogu stanu na tym etapie.
+- Po wycofaniu Mesquite użytkownik ponownie uruchomił dashboard KWebBrew:
+  aplikacja nadal działa, ale widok pozostaje pionowy i bez pełnego ekranu.
+- KUAL nie jest hostem HTML ani przeglądarką; jego menu uruchamia akcje i
+  skrypty. Nie można osadzić dashboardu w `iframe` wewnątrz KUAL. `iframe`
+  w stronie KWebBrew nie usunąłby interfejsu przeglądarki ani nie zmienił
+  orientacji.
 
 Poprzednie historyczne `40/40` nie należy traktować jako oddzielnego wyniku
 urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
@@ -346,6 +354,7 @@ urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
 - Nie uznawać pokrycia 800 × 600 w CSS ani wyniku desktopowego za potwierdzony
   fullscreen.
 - Nie uznawać utrzymywania ekranu awake za działanie aplikacji podczas sleep.
+- Nie rozwijać wariantu „KUAL jako iframe host”: KUAL nie renderuje HTML.
 
 ## 11. Historia wykonanych prac
 
@@ -386,14 +395,13 @@ urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
 
 ## 13. Jeden rekomendowany następny krok
 
-Mesquite został wycofany i weryfikacja potwierdza czystą rejestrację. Nie
-powtarzać testów kalibracyjnych `eips`: obrazy 600 × 800 i 800 × 600 zostały
-już narysowane bez błędu komendy, ale oba dawały przycięty obraz. Nie testować
-jeszcze landscape ani screensavera.
+Mesquite został wycofany, a czysta rejestracja i dalsze działanie KWebBrew są
+potwierdzone. Nie powtarzać kalibracji `eips`: obrazy 600 × 800 i 800 × 600
+były przycięte. Nie testować jeszcze landscape ani screensavera.
 
-Najbliższy krok na urządzeniu to uruchomić zwykły dashboard z KWebBrew i
-potwierdzić, że nadal się otwiera oraz pobiera pogodę po wycofaniu Mesquite.
-To potwierdzi zachowanie działającej ścieżki bazowej. Następny test fullscreen
-powinien czekać na nową, konkretną hipotezę dotyczącą mapowania obrazu `eips`
-i mieć przewidywalny powrót do UI; nie kopiować kolejnych wariantów z innych
-modeli Kindle.
+Następny bezpieczny krok to sprawdzić na KT4, czy interfejs przeglądarki lub
+ustawienia Kindle oferują natywną opcję ukrycia pasków albo orientacji poziomej.
+Używać wyłącznie dostępnych ustawień użytkownika, bez zmian systemowych. Jeśli
+takiej opcji nie ma, pozostawić KWebBrew jako działający wariant i przed
+kolejnym testem `eips` sformułować nową hipotezę dotyczącą mapowania obrazu
+oraz potwierdzić procedurę powrotu do UI.
