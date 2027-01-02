@@ -1,8 +1,13 @@
 # Kindle Weather Station
 
-Lekki dashboard pogodowy w języku polskim, zaprojektowany dla monochromatycznego ekranu E-Ink Kindle Basic 10. generacji (800 × 600). Aplikacja nie wymaga backendu, frameworka ani klucza API.
+Lekki dashboard pogodowy w języku polskim, zaprojektowany dla monochromatycznego ekranu E-Ink Kindle Basic 10. generacji (800 × 600). Nie wymaga backendu, frameworka ani klucza API.
 
-## Funkcje
+Projekt ma dwa warianty:
+
+- **[Kindle Weather Station](kual-extensions/kws-fbink-preview/README.md)** (główny, 1.0): rozszerzenie KUAL, pełny ekran w poziomie, rysowane przez FBInk. Działanie potwierdzone na KT4 z firmware 5.16.2.1.1.
+- **[Aplikacja KWebBrew](kwebbrew-package/README.md)** (rezerwowy): dashboard HTML/JavaScript opisany poniżej. Nie daje pełnego ekranu ani orientacji poziomej.
+
+## Funkcje aplikacji webowej
 
 - bieżące warunki, sześć kolejnych godzin i prognoza do pięciu dni;
 - European AQI oraz PM2.5 i PM10;
@@ -88,20 +93,7 @@ Uruchom serwer HTTP jak wyżej i otwórz `/tests/test-runner.html` na jego origi
 
 Umieść pliki statyczne na serwerze HTTPS, który udostępnia `index.html`, `config.json`, `css/` i `js/` z tej samej lokalizacji. Otwórz adres strony w przeglądarce Kindle i sprawdź połączenie, zapis cache oraz aktualizację po ponownym wejściu. Cache `localStorage` jest przypisany do originu i może zostać usunięty przez ustawienia przeglądarki.
 
-Projekt jest przygotowany pod ekran 800 × 600, ale nie deklaruje testów na fizycznym Kindle. Stare przeglądarki mogą różnić się obsługą TLS, CORS, `localStorage` i JavaScript; gdy `fetch` nie jest dostępny, używany jest XHR. Wymagany jest dostęp do HTTPS API Open-Meteo.
-
-## Natywny wariant KUAL
-
-Architektura docelowa pozostaje w całości na Kindle'u: urządzenie pobiera pogodę z API i
-samo rysuje ekran przez dostępne narzędzia natywne. Nie jest wymagany komputer ani serwer
-w sieci lokalnej. Inwentaryzacja KT4 potwierdziła `curl`/`wget`, `awk`/BusyBox i `eips`,
-ale nie `jq`, Pythona ani narzędzi do tworzenia obrazów. Rozszerzenie
-[KWS Native Weather Probe](kwebbrew-package/kual-extensions/kws-native-weather-probe/README.md)
-potwierdziło pobranie CSV, tekstowe rysowanie i dwa udane cykle automatycznego odświeżania
-na Kindle'u. Domyślny interwał to 30 minut; odwracalny KWS Screen Guard obsługuje
-utrzymanie ekranu aktywnego. KUAL pozostaje widoczny; landscape i czysty fullscreen nadal
-wymagają osobnego rozwiązania. Pozostałe rozszerzenia opisano w
-[indeksie KUAL](kwebbrew-package/kual-extensions/README.md).
+Aplikacja webowa jest przygotowana pod ekran 800 × 600; w KWebBrew potwierdzono na KT4 jej uruchomienie i pobieranie danych. Stare przeglądarki mogą różnić się obsługą TLS, CORS, `localStorage` i JavaScript; gdy `fetch` nie jest dostępny, używany jest XHR. Wymagany jest dostęp do HTTPS API Open-Meteo.
 
 ## Rozwiązywanie problemów
 

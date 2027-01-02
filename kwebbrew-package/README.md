@@ -24,16 +24,11 @@ Odświeżanie co 30 minut działa tylko wtedy, gdy aplikacja pozostaje aktywna; 
 
 Pogoda, jakość powietrza i wyszukiwanie lokalizacji korzystają z HTTPS API Open-Meteo. Wybrana lokalizacja oraz cache są zapisywane przez `localStorage` przeglądarki. Ich trwałość dla originu `file://` i dostęp sieciowy do API trzeba potwierdzić na urządzeniu.
 
-Widok docelowy jest ustawiony na landscape. Przy pionowym viewportcie dashboard jest obracany CSS-em i należy fizycznie obrócić Kindle'a; CSS nie zmienia rotacji systemowego framebuffera. Rozszerzenie [KWS Screen Guard](kual-extensions/kws-screen-guard/README.md) może tymczasowo ustawić `powerd.preventScreenSaver`, po czym użytkownik uruchamia aplikację ręcznie z KWebBrew. Ustawienie jest odwracane z KUAL i nie jest włączane automatycznie.
+Widok docelowy jest ustawiony na landscape. Przy pionowym viewportcie dashboard jest obracany CSS-em i należy fizycznie obrócić Kindle'a; CSS nie zmienia rotacji systemowego framebuffera. Rozszerzenie [KWS Screen Guard](../kual-extensions/kws-screen-guard/README.md) może tymczasowo ustawić `powerd.preventScreenSaver`, po czym użytkownik uruchamia aplikację ręcznie z KWebBrew. Ustawienie jest odwracane z KUAL i nie jest włączane automatycznie.
 
-KWebBrew nie zapewnia natywnego fullscreen ani poziomej rotacji na KT4. Do sprawdzenia
-renderowania bezpośrednio przez `eips` przygotowano osobne, statyczne
-[KWS Native Preview](kual-extensions/kws-native-preview/README.md). To tylko wzorzec testowy, nie
-pogodynka i nie zmienia ustawień urządzenia. [KWS Native Weather Probe](kual-extensions/kws-native-weather-probe/README.md)
-potwierdziło lokalne pobieranie CSV, wyświetlanie tekstu i dwa udane cykle odświeżania.
-Domyślny interwał to 30 minut; opcjonalny Start/Stop korzysta z odwracalnego Screen Guard.
-KUAL nadal pozostaje widoczny; to jeszcze nie jest pełnoekranowa pogodynka ani landscape.
-Wariant docelowy nie będzie zależny od serwera w LAN.
+KWebBrew nie zapewnia natywnego fullscreen ani poziomej rotacji na KT4. Pełny ekran
+w poziomie daje wariant główny:
+[Kindle Weather Station](../kual-extensions/kws-fbink-preview/README.md).
 
 ## Zawartość
 
@@ -50,9 +45,4 @@ apps/pl.kindle.weather/
 
 Wdrożenie jest odwracalne przez późniejsze usunięcie wyłącznie katalogu `apps/pl.kindle.weather` z Kindle. Nie zmienia to plików KWebBrew ani MKK.
 
-## Raporty
-
-- [Poprawa interfejsu i walidacja](KINDLE-UI-IMPROVEMENTS.md)
-- [Wykonalność ekranu uśpienia](SCREENSAVER-FEASIBILITY.md)
-- [Plan badań pełnego ekranu i orientacji](FULLSCREEN-INVESTIGATION-PLAN.md)
-- [Rozszerzenia KUAL](kual-extensions/README.md)
+Zobacz też [rozszerzenia KUAL](../kual-extensions/README.md).

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension>
     <information>
-        <name>KWS Native Preview</name>
-        <version>0.3</version>
+        <name>Kindle Weather Station</name>
+        <version>1.0</version>
         <author>Kindle Weather Station</author>
-        <id>KWS-NATIVE-PREVIEW</id>
+        <id>KWS-FBINK-PREVIEW</id>
     </information>
     <menus>
         <menu type="json">menu.json</menu>
