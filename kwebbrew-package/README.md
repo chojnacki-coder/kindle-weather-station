@@ -32,6 +32,8 @@ w poziomie daje wariant główny:
 
 ## Zawartość
 
+Pliki pakietu (poza `manifest.json` i `icon.svg`) i ZIP generuje `tools/build-kwebbrew.ps1` — zobacz [README projektu](../README.md#pakiet-kwebbrew). Nie edytuj ich ręcznie.
+
 ```text
 apps/pl.kindle.weather/
   manifest.json

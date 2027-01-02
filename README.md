@@ -22,6 +22,7 @@ Projekt ma dwa warianty:
 index.html             Dashboard i kolejność ładowania skryptów
 config.json            Lokalizacja, jednostki i ustawienia odświeżania
 css/style.css          Układ E-Ink, priorytet 800 × 600
+css/style.kwebbrew.css Układ dla starego WebKit w pakiecie KWebBrew
 js/config.js           Wczytanie i walidacja konfiguracji
 js/time.js             Parsowanie lokalnych timestampów API i reguły DST Warszawy
 js/location.js         Wspólny odczyt lokalizacji i jej lokalny zapis
@@ -29,7 +30,9 @@ js/weather.js          Żądanie API pogody i mapowanie odpowiedzi
 js/air-quality.js      Żądanie API jakości powietrza i kategorie AQI
 js/geocoding.js        Wyszukiwanie przybliżonych lokalizacji w Open-Meteo
 js/cache.js            Niezależny mechanizm localStorage
-js/app.js              Inicjalizacja, odświeżanie i renderowanie
+js/render.js           Renderowanie dashboardu
+js/app.js              Inicjalizacja, odświeżanie i lokalizacja
+tools/build-kwebbrew.ps1  Budowanie pakietu i ZIP dla KWebBrew
 tests/test-runner.html Prosty uruchamialny runner testów
 tests/tests.js         Testy bez zewnętrznych bibliotek
 ```
@@ -75,11 +78,25 @@ Jeśli Python nie jest zainstalowany w Windows, uruchom w katalogu repozytorium:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\serve.ps1
 ```
 
-Wariant PowerShell nasłuchuje tylko na `127.0.0.1:8765`; zakończ go przez Ctrl+C. Otwórz `http://localhost:8000/` dla serwera Python albo `http://127.0.0.1:8765/` dla PowerShell. Wymagane jest połączenie internetowe do pobrania nowych danych. Aplikacja zachowuje ostatni poprawny zestaw w pamięci przeglądarki do użycia offline.
+Wariant PowerShell nasłuchuje tylko na `127.0.0.1:8766`; zakończ go przez Ctrl+C. Otwórz `http://localhost:8000/` dla serwera Python albo `http://127.0.0.1:8766/` dla PowerShell. Wymagane jest połączenie internetowe do pobrania nowych danych. Aplikacja zachowuje ostatni poprawny zestaw w pamięci przeglądarki do użycia offline.
 
 ## Testowanie
 
 Uruchom serwer HTTP jak wyżej i otwórz `/tests/test-runner.html` na jego originie. Testy używają lokalnych fixture/mock API; wyjątkiem są odczyty `config.json` i `index.html` z lokalnego serwera. Testy sprawdzają walidację, mapowanie 6 godzin/5 dni, granice AQI, brakujące wartości, błędy HTTP/sieci, timeout, fallback XHR, reguły DST, cache i zawartość dashboardu. Nie są wymagane pakiety ani framework testowy.
+
+## Pakiet KWebBrew
+
+Źródłem są pliki w katalogu głównym. Katalog `kwebbrew-package/apps/pl.kindle.weather/` i `kwebbrew-weather-app.zip` są generowane — nie edytuj ich ręcznie (wyjątek: `manifest.json` i `icon.svg`).
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-kwebbrew.ps1         # buduj
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-kwebbrew.ps1 -Check  # tylko sprawdź
+```
+
+- `css/style.kwebbrew.css` trafia do pakietu jako `css/style.css`.
+- `config.local.js` jest generowany z `config.json`; lokalny `config.local.js` z katalogu głównego nie trafia do pakietu.
+- Pliki w ZIP mają końce linii LF.
+- Po zmianie źródeł zbuduj pakiet; `-Check` wykrywa rozbieżności.
 
 ## Przegląd techniczny
 

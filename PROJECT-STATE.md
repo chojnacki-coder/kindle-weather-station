@@ -32,7 +32,10 @@ pełnego ekranu ani orientacji poziomej.
 `bin/live-loop.sh` pobiera CSV z Open-Meteo, `bin/render-dashboard.awk` tworzy
 obraz PGM 600 × 800 obrócony o 90° (landscape bez rotacji framebuffera), a FBInk
 go wyświetla. Źródło aplikacji webowej: katalog główny (`index.html`, `js/`,
-`css/`); pakiet KWebBrew ma własny `css/style.css`.
+`css/`, `config.json`). Pakiet KWebBrew i ZIP generuje
+`tools/build-kwebbrew.ps1` (styl pakietu: `css/style.kwebbrew.css`). Po
+refaktoringu: testy na komputerze 41/41, pakiet sprawdzony na Kindle przez
+użytkownika (2027-01-02). Punkt powrotu: lokalny tag `v0.1.0`.
 
 ## Odrzucone rozwiązania (nie powtarzać)
 

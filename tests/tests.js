@@ -878,6 +878,43 @@
       "running score category boundaries are incorrect");
   }
 
+  function testRenderCachedDashboard() {
+    var ids = ["hourly-list", "daily-list", "wind-direction", "weather-age", "air-age"];
+    var holder = document.createElement("div");
+    var config = configFixture();
+    var empty = { data: null, cached: false, savedAt: null, error: false };
+    var i;
+    var element;
+    holder.style.display = "none";
+    for (i = 0; i < ids.length; i += 1) {
+      element = document.createElement("div");
+      element.id = ids[i];
+      holder.appendChild(element);
+    }
+    document.body.appendChild(holder);
+    try {
+      KWSRender.dashboard(config, {
+        data: cachedWeather(5), cached: true,
+        savedAt: new Date().getTime() - 7200000, error: true
+      }, empty, false);
+      assert(document.getElementById("hourly-list").children.length === 6,
+        "hourly forecast was not rendered");
+      assert(document.getElementById("daily-list").children.length === 5,
+        "daily forecast was not rendered");
+      assert(document.getElementById("wind-direction").textContent === "E (90°)",
+        "wind direction format changed");
+      assert(document.getElementById("weather-age").textContent === "2 godz. temu (cache)",
+        "cache age format changed");
+      assert(document.getElementById("air-age").textContent === "brak danych",
+        "missing air data was not reported");
+      KWSRender.dashboard(config, empty, empty, false);
+      assert(document.getElementById("hourly-list").children.length === 0,
+        "old forecast was not cleared");
+    } finally {
+      document.body.removeChild(holder);
+    }
+  }
+
   function testDashboardMarkup() {
     return new Promise(function (resolve, reject) {
       var request = new XMLHttpRequest();
@@ -1306,6 +1343,8 @@
     { name: "Mapowanie monochromatycznych ikon pogody", run: testWeatherSymbols },
     { name: "Lokalne rekomendacje, blokady bezpieczeństwa i brak danych",
       run: testRecommendationsSafetyAndMissingData },
+    { name: "Renderowanie cache i braku danych",
+      run: function () { testRenderCachedDashboard(); return true; } },
     { name: "Obecność sekcji dashboardu", run: testDashboardMarkup }
   ];
 
