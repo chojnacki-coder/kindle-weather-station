@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "name": "Kindle Weather Station",
+      "priority": 1,
+      "items": [
+        {
+          "name": "Start weather station",
+          "priority": 1,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kws-fbink-preview/bin/start-live.sh",
+          "exitmenu": true
+        },
+        {
+          "name": "Stop weather station",
+          "priority": 2,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kws-fbink-preview/bin/stop-live.sh",
+          "exitmenu": true
+        }
+      ]
+    }
+  ]
+}

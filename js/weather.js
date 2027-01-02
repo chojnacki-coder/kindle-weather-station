@@ -4,9 +4,10 @@
   var currentFields = "temperature_2m,apparent_temperature,relative_humidity_2m," +
     "surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m," +
     "cloud_cover,precipitation,weather_code,is_day";
-  var hourlyFields = "temperature_2m,precipitation_probability,weather_code,wind_speed_10m,is_day";
+  var hourlyFields = "temperature_2m,precipitation_probability,weather_code," +
+    "wind_speed_10m,wind_gusts_10m,uv_index,is_day";
   var dailyFields = "temperature_2m_min,temperature_2m_max,weather_code," +
-    "precipitation_probability_max,sunrise,sunset";
+    "precipitation_probability_max,uv_index_max,sunrise,sunset";
 
   function numberOrNull(value) {
     return typeof value === "number" && isFinite(value) ? value : null;
@@ -88,7 +89,9 @@
         weather_code: code,
         is_day: numberOrNull(hourly.is_day && hourly.is_day[i]),
         description: describeCode(code),
-        wind_speed: numberOrNull(hourly.wind_speed_10m && hourly.wind_speed_10m[i])
+        wind_speed: numberOrNull(hourly.wind_speed_10m && hourly.wind_speed_10m[i]),
+        wind_gusts: numberOrNull(hourly.wind_gusts_10m && hourly.wind_gusts_10m[i]),
+        uv_index: numberOrNull(hourly.uv_index && hourly.uv_index[i])
       });
       if (hourlyItems[hourlyItems.length - 1].temperature === null) {
         throw new Error("Weather API returned a missing hourly temperature.");
@@ -111,6 +114,7 @@
         precipitation_probability: numberOrNull(
           daily.precipitation_probability_max && daily.precipitation_probability_max[i]
         ),
+        uv_index_max: numberOrNull(daily.uv_index_max && daily.uv_index_max[i]),
         sunrise: daily.sunrise && daily.sunrise[i] || null,
         sunset: daily.sunset && daily.sunset[i] || null
       });

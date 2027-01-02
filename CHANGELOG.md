@@ -1,6 +1,18 @@
 # Changelog
 
-## 1.0.0 — 2026-12-31
+## Niewydane
+
+- Refaktoring aplikacji webowej bez zmian działania: renderowanie wydzielone do `js/render.js`.
+- Pakiet KWebBrew i ZIP są generowane przez `tools/build-kwebbrew.ps1`; styl pakietu ma źródło w `css/style.kwebbrew.css`.
+
+## 1.0.0 — 2027-01-02
+
+- Dodano pełnoekranową stację pogodową w poziomie dla KT4 (KUAL + FBInk): teraz, jakość powietrza, „Co założyć?”, „Bieganie”, 6 godzin, 5 dni i bateria.
+- Odświeżanie co 10 minut; wyjście dotykiem, przyciskiem Power lub z KUAL.
+- Aplikacja KWebBrew zostaje jako wariant rezerwowy.
+- Usunięto nieużywane eksperymenty (Mesquite, `eips`, Native Weather Probe, Device Inventory, kopia dla Paperwhite) i stare raporty.
+
+## 0.1 — 2026-12-31
 
 - Dodano polski dashboard pogodowy przystosowany do monochromatycznego ekranu 800 × 600.
 - Dodano walidację konfiguracji lokalizacji i jednostek.

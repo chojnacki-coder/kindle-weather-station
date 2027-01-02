@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "name": "KWS Screen Guard",
+      "priority": 1,
+      "items": [
+        {
+          "name": "Keep screen awake",
+          "priority": 1,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kws-screen-guard/bin/start.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Restore previous screen setting",
+          "priority": 2,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/kws-screen-guard/bin/stop.sh",
+          "exitmenu": false
+        }
+      ]
+    }
+  ]
+}

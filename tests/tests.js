@@ -22,7 +22,9 @@
         temperature_2m: [5, 6, 7, 8, 7, 6],
         precipitation_probability: [0, 20, 40, 35, 10, 0],
         weather_code: [0, 61, 3, 2, 1, 0],
-        wind_speed_10m: [5, 6, 7, 8, 7, 6]
+        wind_speed_10m: [5, 6, 7, 8, 7, 6],
+        wind_gusts_10m: [8, 12, 14, 16, 13, 10],
+        uv_index: [1, 1, 2, 2, 1, 0]
       },
       daily: {
         time: ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"],
@@ -30,6 +32,7 @@
         temperature_2m_max: [5, 6, 7, 3, 2],
         weather_code: [0, 61, 3, 2, 1],
         precipitation_probability_max: [10, 70, 30, 20, 5],
+        uv_index_max: [1, 2, 2, 3, 2],
         sunrise: ["2026-12-31T07:45", "2027-01-01T07:45", "2027-01-02T07:45",
           "2027-01-03T07:45", "2027-01-04T07:45"],
         sunset: ["2026-12-31T15:30", "2027-01-01T15:30", "2027-01-02T15:30",
@@ -555,6 +558,9 @@
           assert(data.hourly.length === 6, "six-hour forecast was not mapped");
           assert(data.daily.length === 5, "five-day forecast was not mapped");
           assert(data.current.temperature === 4.5, "current temperature was not mapped");
+          assert(data.hourly[1].wind_gusts === 12 && data.hourly[1].uv_index === 1,
+            "hourly gust or UV data was not mapped");
+          assert(data.daily[0].uv_index_max === 1, "daily maximum UV was not mapped");
           resolve();
         } catch (testError) { reject(testError); }
       });
@@ -790,6 +796,125 @@
     assert(KWSApp.weatherSymbol(777, 1) === "·", "unknown code fallback incorrect");
   }
 
+  function testRecommendationsSafetyAndMissingData() {
+    var weather = KWSWeather.mapData(fixture(), 6, 5);
+    var air = {
+      european_aqi: 18,
+      category: "Dobra",
+      pm2_5: 4,
+      pm10: 8
+    };
+    var recommendation = KWSRecommendations.evaluate(weather, air);
+    var blockedWeather;
+    var blocked;
+    var timeChangeWeather;
+    var limitedOutdoor;
+    var incomplete = {
+      current: { temperature: null, apparent_temperature: null },
+      hourly: [],
+      daily: []
+    };
+    var noScore = KWSRecommendations.evaluate(incomplete, null);
+
+    assert(typeof recommendation.running.score === "number" &&
+      recommendation.running.score >= 0 && recommendation.running.score <= 100,
+      "complete weather did not produce a bounded running score");
+    assert(!recommendation.running.blocked,
+      "ordinary weather incorrectly triggered a safety override");
+    assert(recommendation.outfit.items.indexOf("kurtka") !== -1,
+      "cold conditions did not recommend a jacket");
+
+    timeChangeWeather = KWSWeather.mapData(fixture(), 6, 5);
+    timeChangeWeather.hourly = [
+      { time: "2026-12-31T09:00", temperature: 3 },
+      { time: "2026-12-31T11:00", temperature: 4 },
+      { time: "2026-12-31T13:00", temperature: 8 },
+      { time: "2026-12-31T15:00", temperature: 10 }
+    ];
+    assert(KWSRecommendations.evaluate(timeChangeWeather, air)
+      .outfit.temperatureChange.indexOf("cieplej niż rano") !== -1,
+      "morning-to-afternoon temperature difference was not surfaced");
+
+    limitedOutdoor = KWSRecommendations.evaluate(weather, null).outdoor;
+    assert(limitedOutdoor.category === "Ocena ograniczona" &&
+      limitedOutdoor.warning.indexOf("jakości powietrza") !== -1,
+      "missing air quality was presented as a complete outdoor assessment");
+
+    blockedWeather = KWSWeather.mapData(fixture(), 6, 5);
+    blockedWeather.current.weather_code = 95;
+    blocked = KWSRecommendations.evaluate(blockedWeather, air);
+    assert(blocked.running.blocked && blocked.running.score === 0 &&
+      blocked.running.category === "Niekorzystne",
+      "thunderstorm did not override the positive score");
+
+    blocked = KWSRecommendations.evaluate(weather, {
+      european_aqi: 80,
+      category: "Bardzo zła",
+      pm2_5: 40,
+      pm10: 80
+    });
+    assert(blocked.running.blocked && blocked.running.category === "Niekorzystne",
+      "poor air quality did not override the running recommendation");
+    assert(noScore.running.score === null && noScore.running.category === "Brak oceny",
+      "missing data was incorrectly represented as a zero score");
+
+    blockedWeather = KWSWeather.mapData(fixture(), 6, 5);
+    blockedWeather.current.wind_gusts = 60;
+    assert(KWSRecommendations.evaluate(blockedWeather, air).running.blocked,
+      "dangerous wind gusts did not override the running recommendation");
+    blockedWeather = KWSWeather.mapData(fixture(), 6, 5);
+    blockedWeather.daily[0].uv_index_max = 8;
+    assert(KWSRecommendations.evaluate(blockedWeather, air).running.blocked,
+      "very high UV did not override the running recommendation");
+    blockedWeather = KWSWeather.mapData(fixture(), 6, 5);
+    blockedWeather.daily[0].temperature_max = 35;
+    assert(KWSRecommendations.evaluate(blockedWeather, air).running.blocked,
+      "extreme temperature did not override the running recommendation");
+
+    assert(KWSRecommendations.categoryForScore(85) === "Bardzo dobre" &&
+      KWSRecommendations.categoryForScore(70) === "Dobre" &&
+      KWSRecommendations.categoryForScore(50) === "Umiarkowane" &&
+      KWSRecommendations.categoryForScore(30) === "Trudne",
+      "running score category boundaries are incorrect");
+  }
+
+  function testRenderCachedDashboard() {
+    var ids = ["hourly-list", "daily-list", "wind-direction", "weather-age", "air-age"];
+    var holder = document.createElement("div");
+    var config = configFixture();
+    var empty = { data: null, cached: false, savedAt: null, error: false };
+    var i;
+    var element;
+    holder.style.display = "none";
+    for (i = 0; i < ids.length; i += 1) {
+      element = document.createElement("div");
+      element.id = ids[i];
+      holder.appendChild(element);
+    }
+    document.body.appendChild(holder);
+    try {
+      KWSRender.dashboard(config, {
+        data: cachedWeather(5), cached: true,
+        savedAt: new Date().getTime() - 7200000, error: true
+      }, empty, false);
+      assert(document.getElementById("hourly-list").children.length === 6,
+        "hourly forecast was not rendered");
+      assert(document.getElementById("daily-list").children.length === 5,
+        "daily forecast was not rendered");
+      assert(document.getElementById("wind-direction").textContent === "E (90°)",
+        "wind direction format changed");
+      assert(document.getElementById("weather-age").textContent === "2 godz. temu (cache)",
+        "cache age format changed");
+      assert(document.getElementById("air-age").textContent === "brak danych",
+        "missing air data was not reported");
+      KWSRender.dashboard(config, empty, empty, false);
+      assert(document.getElementById("hourly-list").children.length === 0,
+        "old forecast was not cleared");
+    } finally {
+      document.body.removeChild(holder);
+    }
+  }
+
   function testDashboardMarkup() {
     return new Promise(function (resolve, reject) {
       var request = new XMLHttpRequest();
@@ -806,7 +931,12 @@
             "feels-like", "condition", "humidity", "pressure", "wind-speed",
             "wind-direction", "wind-gusts", "cloud-cover", "hourly-list",
             "daily-list", "aqi-value", "aqi-category", "pm25-value", "pm10-value",
-            "sunrise", "sunset", "connection-status", "weather-age", "air-age"
+            "sunrise", "sunset", "connection-status", "weather-age", "air-age",
+            "today-min", "today-max", "precipitation-probability", "today-summary",
+            "outfit-items", "outfit-advice", "outfit-rain", "running-score",
+            "running-category", "running-warning", "running-reason",
+            "running-confidence", "outdoor-category", "outdoor-warning",
+            "outfit-temperature-change"
           ];
           var i;
           for (i = 0; i < requiredIds.length; i += 1) {
@@ -983,7 +1113,17 @@
       run: function () {
         var valid = KWSConfig.validate(configFixture());
         var invalid = configFixture();
+        var landscape = configFixture();
         assert(valid.valid, "valid configuration was rejected");
+        assert(valid.config.display.orientation === "portrait",
+          "missing display orientation did not default to portrait");
+        landscape.display.orientation = "landscape";
+        assert(KWSConfig.validate(landscape).valid,
+          "landscape display orientation was rejected");
+        invalid.display.orientation = "sideways";
+        assert(!KWSConfig.validate(invalid).valid,
+          "unsupported display orientation was accepted");
+        invalid = configFixture();
         invalid.location.latitude = 91;
         assert(!KWSConfig.validate(invalid).valid, "invalid latitude was accepted");
         invalid = configFixture();
@@ -1201,6 +1341,10 @@
       }
     },
     { name: "Mapowanie monochromatycznych ikon pogody", run: testWeatherSymbols },
+    { name: "Lokalne rekomendacje, blokady bezpieczeństwa i brak danych",
+      run: testRecommendationsSafetyAndMissingData },
+    { name: "Renderowanie cache i braku danych",
+      run: function () { testRenderCachedDashboard(); return true; } },
     { name: "Obecność sekcji dashboardu", run: testDashboardMarkup }
   ];
 

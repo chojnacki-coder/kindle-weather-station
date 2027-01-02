@@ -1,15 +1,22 @@
 # Kindle Weather Station dla KWebBrew
 
-Pakiet aplikacji v0.1.0 dla KWebBrew v1.2.1. Zawiera lokalne pliki dashboardu i przybliżony publiczny punkt dla Pragi-Południe; do pobierania nowych danych nadal potrzebuje połączenia Kindle z Internetem.
+Pakiet aplikacji v0.2.0 dla KWebBrew v1.2.1. Zawiera lokalne pliki dashboardu i przybliżony publiczny punkt dla Pragi-Południe; do pobierania nowych danych nadal potrzebuje połączenia Kindle z Internetem.
 
 ## Instalacja
 
-1. Rozpakuj `kwebbrew-weather-app.zip` na komputerze.
-2. Skopiuj katalog `apps/pl.kindle.weather` do katalogu `apps` w pamięci Kindle przez USB.
-3. Sprawdź, czy aplikacja znajduje się obok pozostałych aplikacji KWebBrew.
-4. Otwórz lub ponownie otwórz KWebBrew i wybierz **Kindle Weather Station**.
+1. Na komputerze rozpakuj aktualny `kwebbrew-weather-app.zip`.
+2. Podłącz Kindle'a kablem USB i otwórz jego pamięć jako dysk.
+3. Odszukaj katalog `apps` KWebBrew — ten, w którym są już pozostałe aplikacje KWebBrew.
+4. Skopiuj do niego cały katalog `apps/pl.kindle.weather` z rozpakowanej paczki. Jeśli aktualizujesz wcześniejszą instalację, najpierw zachowaj jej kopię na komputerze.
+5. Bezpiecznie wysuń Kindle'a, odłącz USB, otwórz KWebBrew i wybierz **Kindle Weather Station**.
 
 Nie uruchamiaj aplikacji przez przeglądarkę komputera ani przez lokalny serwer. Pakiet nie wymaga zmian w MKK ani dodatkowego serwera.
+
+### Utrzymanie ekranu aktywnego
+
+Sama aplikacja KWebBrew nie wyłącza wygaszacza. Opcjonalnie skopiuj osobny katalog `kual-extensions/kws-screen-guard` z repozytorium do katalogu `extensions` w pamięci Kindle'a. Po bezpiecznym wysunięciu otwórz KUAL, wybierz **KWS Screen Guard → Keep screen awake**, a następnie uruchom pogodę z KWebBrew. Po zakończeniu opuść aplikację i użyj w KUAL **Restore previous screen setting**. Nie zostawiaj blokady aktywnej, jeśli kończysz korzystanie z urządzenia.
+
+Odświeżanie co 30 minut działa tylko wtedy, gdy aplikacja pozostaje aktywna; nie działa podczas uśpienia. KWebBrew nie gwarantuje czystego pełnego ekranu ani systemowej rotacji na KT4.
 
 ## Dane i konfiguracja
 
@@ -17,7 +24,15 @@ Nie uruchamiaj aplikacji przez przeglądarkę komputera ani przez lokalny serwer
 
 Pogoda, jakość powietrza i wyszukiwanie lokalizacji korzystają z HTTPS API Open-Meteo. Wybrana lokalizacja oraz cache są zapisywane przez `localStorage` przeglądarki. Ich trwałość dla originu `file://` i dostęp sieciowy do API trzeba potwierdzić na urządzeniu.
 
+Widok docelowy jest ustawiony na landscape. Przy pionowym viewportcie dashboard jest obracany CSS-em i należy fizycznie obrócić Kindle'a; CSS nie zmienia rotacji systemowego framebuffera. Rozszerzenie [KWS Screen Guard](../kual-extensions/kws-screen-guard/README.md) może tymczasowo ustawić `powerd.preventScreenSaver`, po czym użytkownik uruchamia aplikację ręcznie z KWebBrew. Ustawienie jest odwracane z KUAL i nie jest włączane automatycznie.
+
+KWebBrew nie zapewnia natywnego fullscreen ani poziomej rotacji na KT4. Pełny ekran
+w poziomie daje wariant główny:
+[Kindle Weather Station](../kual-extensions/kws-fbink-preview/README.md).
+
 ## Zawartość
+
+Pliki pakietu (poza `manifest.json` i `icon.svg`) i ZIP generuje `tools/build-kwebbrew.ps1` — zobacz [README projektu](../README.md#pakiet-kwebbrew). Nie edytuj ich ręcznie.
 
 ```text
 apps/pl.kindle.weather/
@@ -32,8 +47,4 @@ apps/pl.kindle.weather/
 
 Wdrożenie jest odwracalne przez późniejsze usunięcie wyłącznie katalogu `apps/pl.kindle.weather` z Kindle. Nie zmienia to plików KWebBrew ani MKK.
 
-## Raporty
-
-- [Poprawa interfejsu i walidacja](KINDLE-UI-IMPROVEMENTS.md)
-- [Wykonalność ekranu uśpienia](SCREENSAVER-FEASIBILITY.md)
-- [Plan badań pełnego ekranu i orientacji](FULLSCREEN-INVESTIGATION-PLAN.md)
+Zobacz też [rozszerzenia KUAL](../kual-extensions/README.md).
