@@ -41,7 +41,7 @@ delete `/mnt/us/extensions/kws-fbink-preview` and the log over USB.
 
 ## Development
 
-- `sh tests/live-test.sh` (run from the repository root) tests the station on a
+- `sh kual-extensions/kws-fbink-preview/tests/live-test.sh` (run from the repository root) tests the station on a
   computer with stubbed Kindle tools. It does not replace a test on the device.
 - The text uses Noto Sans (`NotoSans-OFL.txt`), pre-rendered into `bin/font.dat`
   with `tools/fbink-font/make-font.html`.

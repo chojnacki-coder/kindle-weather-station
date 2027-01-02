@@ -7,6 +7,9 @@ Projekt ma dwa warianty:
 - **[Kindle Weather Station](kual-extensions/kws-fbink-preview/README.md)** (główny, 1.0): rozszerzenie KUAL, pełny ekran w poziomie, rysowane przez FBInk. Działanie potwierdzone na KT4 z firmware 5.16.2.1.1.
 - **[Aplikacja KWebBrew](kwebbrew-package/README.md)** (rezerwowy): dashboard HTML/JavaScript opisany poniżej. Nie daje pełnego ekranu ani orientacji poziomej.
 
+Wdrażanie i aktualizacja na urządzeniu: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Start innego projektu na Kindle: [docs/KINDLE-PROJECT-START.md](docs/KINDLE-PROJECT-START.md).
+
 ## Funkcje aplikacji webowej
 
 - bieżące warunki, sześć kolejnych godzin i prognoza do pięciu dni;
