@@ -31,8 +31,45 @@ późniejszym celem i nie są obecnie założeniem gwarantowanej funkcjonalnośc
 - Framebuffer: 600 × 800, 8 bpp, sterownik `mxc_epdc_fb`
 - Dostępne natywne narzędzia potwierdzono wcześniej: `eips`,
   `lipc-get-prop`, `lipc-set-prop`, `curl`, `wget`, `awk`, BusyBox
-- FBInk i `rtcwake` nie są zainstalowane
+- `rtcwake` nie jest zainstalowane; FBInk działa z prywatnego binarium
+  rozszerzenia KUAL, bez instalacji systemowej
 - Rotacja framebuffera nie była zmieniana
+- Użytkownik potwierdził zainstalowany jailbreak z pakietu
+  `LanguageBreak-16.11.23` oraz KUAL i MKK/hotfix. Udostępniony README
+  deklaruje obsługę firmware `5.16.2.1.1` lub niższego, co obejmuje wersję
+  urządzenia. `16.11.23` jest nazwą folderu pakietu, nie potwierdzonym
+  numerem wersji jailbreaka. Stan instalacji pochodzi z informacji
+  użytkownika; wersji komponentów nie odczytano z Kindle'a.
+- Jailbreak umożliwia badanie rozszerzeń KUAL i natywnych skryptów, ale nie
+  oznacza zgody na dalsze instalacje ani zmiany systemowe. FBInk nie było
+  obecne w wcześniejszym raporcie urządzenia. Dokumentacja upstream opisuje
+  obsługę framebufferów Kindle oraz rysowanie/przeskalowanie obrazów, ale
+  zasadniczo nie wykonuje rotacji programowej. Ostrzega też, że obracanie
+  framebuffera spod działającego X na FW 5.x może zakłócić GUI.
+- Dodatkowy precedens: [kindle4-weather-station](https://github.com/glmatt/kindle4-weather-station)
+  używa FBInk do natywnego dashboardu 600 × 800 na Kindle 4 Non-Touch (D01100,
+  FW 4.0.0–4.1.4), z buildem FBInk K3. To inny, znacznie starszy model i
+  firmware; jego binarium, cron i ustawienia zasilania nie są potwierdzone dla
+  KT4 i nie należy ich kopiować.
+- Dokładniejszy dowód zgodności: [FBInk PR #93](https://github.com/NiLuJe/FBInk/pull/93)
+  opisuje uruchomienie buildu glibc na Kindle Basic 3, 10. generacji (KT4):
+  identyfikacja `Basic 3` / `Jaeger` / `Rex`, `lineLength=608`, `pixelFormat=Y8`.
+  PR ostrzega, że wariant static armv7 musl miał błąd `--eval`; nie używać
+  wariantu musl.
+- Źródło FBInk v1.25.0 zawiera identyfikator KT4 `0x414`, a CLI obsługuje
+  skalowanie obrazu przez `w`/`h`. Z oficjalnego pakietu Kindle użyto
+  `PW2/bin/fbink`: ELF ARM EABI5 soft-float, `/lib/ld-linux.so.3`,
+  `libc.so.6` i `libm.so.6` (wymagana wersja glibc od 2.4). To konkretne
+  binarium uruchomiło się na KT4 i rozpoznało `deviceId=939 (0x3AB)`,
+  `Basic 3` / `Jaeger` / `Rex`, widok 600 × 800, 8 bpp i `lineLength=608`.
+  W logu widać udane rysowanie planszy 600 × 800 przez auto-fit (`-2x-2`).
+  Użytkownik potwierdził, że obraz wyglądał idealnie i uznaje go za
+  potwierdzenie landscape oraz efektywnego obrazu 800 × 600. Home wróciło po
+  uśpieniu przyciskiem Power i ponownym wybudzeniu. Dla precyzji: log zapisuje
+  wejściową planszę 600 × 800, logiczny widok 600 × 800 i `currentRota=3`.
+  Użytkownik dodatkowo potwierdził prawidłowe działanie testu landscape
+  800 × 600; dostępny log dotyczy planszy wejściowej 600 × 800 i nie wskazuje
+  na osobne uruchomienie drugiej akcji.
 
 ## 3. Gałąź i commit bazowy rejestru
 
@@ -343,7 +380,9 @@ urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
 - Zachować KWebBrew jako działający wariant rezerwowy i źródło obecnego
   dashboardu.
 - Nie wdrażać obecnie custom screensavera pogodowego.
-- Nie wykonywać jailbreaka ani nie instalować MKK.
+- Nie wykonywać ponownie jailbreaka ani nie instalować/aktualizować MKK lub
+  hotfixów przez agenta bez odrębnej zgody; użytkownik zgłosił, że te składniki
+  są już zainstalowane.
 - Nie zatrzymywać Frameworka ani nie zmieniać sysfs jako części bieżącej pracy.
 - Nie uruchamiać ponownie opartych na KWebBrew testów pobierania danych i
   HTTPS, jeśli ich wynik został już potwierdzony na urządzeniu.
@@ -379,8 +418,8 @@ urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
 
 ## 12. Lista zadań odłożonych
 
-- Jailbreak Kindle.
-- Instalacja lub portowanie MKK.
+- Potwierdzenie odczytem urządzenia dokładnych wersji LanguageBreak, MKK i
+  hotfixa (użytkownik zgłosił, że są zainstalowane).
 - Instalacja custom screensavera pogodowego.
 - Zmiana systemowego wygaszacza jako część bieżącego etapu.
 - Zmiana `fb0/rotate` lub innych ustawień framebuffera.
@@ -396,12 +435,72 @@ urządzeniowego ani ponownie deklarować przed ponownym uruchomieniem runnera.
 ## 13. Jeden rekomendowany następny krok
 
 Mesquite został wycofany, a czysta rejestracja i dalsze działanie KWebBrew są
-potwierdzone. Nie powtarzać kalibracji `eips`: obrazy 600 × 800 i 800 × 600
-były przycięte. Nie testować jeszcze landscape ani screensavera.
+potwierdzone. Użytkownik sprawdził i nie znalazł w Kindle ani przeglądarce
+opcji fullscreen lub orientacji poziomej. Nie powtarzać kalibracji `eips`:
+obrazy 600 × 800 i 800 × 600 były przycięte. Nie testować jeszcze rotacji
+framebuffera ani screensavera.
 
-Następny bezpieczny krok to sprawdzić na KT4, czy interfejs przeglądarki lub
-ustawienia Kindle oferują natywną opcję ukrycia pasków albo orientacji poziomej.
-Używać wyłącznie dostępnych ustawień użytkownika, bez zmian systemowych. Jeśli
-takiej opcji nie ma, pozostawić KWebBrew jako działający wariant i przed
-kolejnym testem `eips` sformułować nową hipotezę dotyczącą mapowania obrazu
-oraz potwierdzić procedurę powrotu do UI.
+Osobne rozszerzenie KUAL
+`kwebbrew-package/kual-extensions/kws-fbink-preview/` zostało uruchomione na
+fizycznym KT4. Raport z 2027-01-01 potwierdził poprawną identyfikację urządzenia
+i narysowanie planszy 600 × 800 przez auto-fit. Użytkownik potwierdził
+pełną/czytelną planszę, uznaje wynik za potwierdzenie landscape i efektywnego
+800 × 600 oraz potwierdził powrót do Home po Power sleep/wake. To pierwszy
+potwierdzony natywny renderer planszy kalibracyjnej na fizycznym KT4; nie
+potwierdza jeszcze pełnoekranowego widoku pogody. Log technicznie zapisuje
+raster wejściowy i logiczny viewport 600 × 800 przy `currentRota=3`.
+Użytkownik potwierdził również prawidłowe działanie testu landscape 800 × 600;
+nie ma potrzeby ponawiać kalibracji.
+
+Przygotowano w KWS FBInk Preview akcję **Show latest weather sample**. Odczytuje
+ona raport trzywierszowy `/mnt/us/kws-native-weather-probe.txt` z istniejącego
+KWS Native Weather Probe i rysuje go przez FBInk po sprawdzeniu identyfikacji
+urządzenia. To ręczny snapshot bez nowego żądania sieciowego i bez
+automatycznego odświeżania. Wymaga wcześniejszego uruchomienia **Fetch and show
+weather sample**. Lokalizacja pochodzi z `kws-native-weather-probe/weather.conf`
+i nie jest automatycznie współdzielona z konfiguracją/cache KWebBrew.
+
+Pierwszy test snapshotu pogodowego na KT4 pokazał tylko ostatni wiersz prognozy,
+a na zdjęciu był widoczny pasek statusu Kindle. Użytkownik potwierdził powrót
+do Home po Power. Przyczyną brakujących wierszy było użycie `--clear` z wieloma
+argumentami tekstowymi: FBInk czyści ekran przed każdym z nich. Poprawka w
+wersji 0.3 przekazuje jeden tekst wielowierszowy. Test hostowy z atrapą FBInk
+sprawdza jeden argument z czterema wierszami oraz odrzucanie niepoprawnego
+raportu.
+
+Ponowny test na fizycznym KT4: na pierwszym zdjęciu Native Weather Probe
+wyświetla próbkę na tle KUAL, a na drugim FBInk pokazuje nagłówek i wszystkie
+trzy wiersze z tymi samymi danymi. Na drugim zdjęciu nie widać paska ani
+elementów KUAL. Wiersze są ciasno rozmieszczone, a tekst jest czytelny przy
+pionowo trzymanym urządzeniu; osobnego układu tekstu dashboardu w landscape
+zdjęcie nie potwierdza. Ponowny powrót do Home nie został zgłoszony; działał w
+poprzednich testach po Power. Nie testowano automatycznego odświeżania.
+
+Makieta 0.4 na fizycznym KT4 była przycięta z prawej strony (błąd generowania
+obrazu), a pasek Kindle (zegar, Wi-Fi) przebijał się przez grafikę. Statyczną
+makietę usunięto.
+
+Wersja 0.5 ma akcje **Start/Stop live weather test**: renderer `awk` tworzy na
+urządzeniu obrócony obraz PGM (ikony, wykres 12 h, 3 dni), a pętla odświeża dane
+z Open-Meteo co 30 s, maksymalnie 20 razy. Za zgodą użytkownika na czas testu
+wyłączany jest `pillow`, wstrzymywany `awesome` i ustawiany
+`preventScreenSaver=1`; wszystko jest przywracane po Power, Stop lub limicie.
+Framework nie jest zatrzymywany. Przeszły testy hostowe.
+
+Potwierdzone na fizycznym KT4 (zdjęcie i zgłoszenie użytkownika): pełny obraz
+landscape bez przycięcia, brak zegara i Wi-Fi na zdjęciu, odświeżanie działa.
+Power przywraca Home, ale dopiero po około 30-60 s (zgłoszenie użytkownika).
+Dodano wyjście dotykiem/przyciskiem z pasywnym odczytem `/dev/input`; na Kindle
+jeszcze niesprawdzone. Samoczynne zakończenie po 20 cyklach nie zostało
+zgłoszone.
+
+Wersja 0.6 zawiera zaakceptowany przez użytkownika finalny układ: teraz, jakość
+powietrza, „Co założyć?”, „Bieganie” (reguły z `recommendations.js`), 6 godzin i
+5 dni, płaskie szare ikony (wariant B), Noto Sans z polskimi znakami
+(`bin/font.dat`, generator `kwebbrew-package/tools/fbink-font/`), bateria.
+Odświeżanie co 10 minut bez limitu cykli; wyjście dotykiem, Power lub Stop.
+Przeszły testy hostowe; **na Kindle jeszcze niesprawdzona**. Następny krok:
+skopiować rozszerzenie i sprawdzić obraz, czas rysowania w logu, odczyt baterii
+i wyjście dotykiem.
+
+Następny krok: finalna wizualizacja dashboardu. Zachować KWebBrew.

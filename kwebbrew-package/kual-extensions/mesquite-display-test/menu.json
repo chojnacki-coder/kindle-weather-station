@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "name": "Mesquite Display Test",
+      "priority": 1,
+      "items": [
+        {
+          "name": "Write diagnostic report",
+          "priority": 1,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/mesquite-display-test/bin/diagnose.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Debug registration state",
+          "priority": 2,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/mesquite-display-test/bin/register-debug.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Collect startup error logs",
+          "priority": 3,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/mesquite-display-test/bin/collect-startup-logs.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Register test application",
+          "priority": 4,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/mesquite-display-test/bin/install.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Start display test (appmgrd)",
+          "priority": 5,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/mesquite-display-test/bin/start.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Start display test (direct)",
+          "priority": 6,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/mesquite-display-test/bin/start-direct.sh",
+          "exitmenu": false
+        },
+        {
+          "name": "Unregister test application",
+          "priority": 7,
+          "action": "/bin/sh",
+          "params": "/mnt/us/extensions/mesquite-display-test/bin/uninstall.sh",
+          "exitmenu": false
+        }
+      ]
+    }
+  ]
+}

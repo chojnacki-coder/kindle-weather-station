@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesquite Display Test</title>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #fff;
+      color: #000;
+      font: 28px sans-serif;
+    }
+
+    main {
+      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 48px 32px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 18vh 0 2em;
+      font-size: 1.4em;
+    }
+
+    button {
+      min-width: 240px;
+      min-height: 72px;
+      border: 3px solid #000;
+      background: #fff;
+      color: #000;
+      font: inherit;
+    }
+
+    #exit-status {
+      min-height: 2em;
+      font-size: 0.75em;
+    }
+  </style>
+  <script src="/var/local/mesquite/shared/javascripts/Kindle.js"></script>
+  <script src="/var/local/mesquite/shared/javascripts/logging.js"></script>
+  <script src="/var/local/mesquite/shared/javascripts/eventing.js"></script>
+  <script src="/var/local/mesquite/shared/javascripts/object.js"></script>
+  <script src="/var/local/mesquite/shared/javascripts/storage.js"></script>
+  <script src="/var/local/mesquite/shared/javascripts/applicationManager.js"></script>
+</head>
+<body>
+  <main>
+    <h1>MESQUITE DISPLAY TEST</h1>
+    <button id="exit-button" type="button">Exit to KUAL</button>
+    <p id="exit-status" role="status">Mesquite page loaded.</p>
+  </main>
+  <script>
+    (function () {
+      var appId = 'com.kws.MesquiteDisplayTest';
+      var button = document.getElementById('exit-button');
+      var status = document.getElementById('exit-status');
+
+      function requestExit() {
+        if (!window.kindle ||
+            !kindle.messaging ||
+            typeof kindle.messaging.sendMessage !== 'function') {
+          status.textContent = 'Exit unavailable: Kindle messaging API was not loaded.';
+          return;
+        }
+
+        var commandKey = 'mesquiteDisplayTest' + new Date().getTime();
+        var stopExpression =
+          "nativeBridge.setLipcProperty('com.lab126.appmgrd','stop','" + appId + "');";
+        var command =
+          "nativeBridge.setLipcProperty('" + appId + "','" + commandKey + "'," +
+          "function(){try{return function(){" + stopExpression +
+          "}().toString();}catch(err){return String(err);}}());";
+
+        try {
+          kindle.messaging.sendMessage(
+            'com.lab126.pillow',
+            'interrogatePillow',
+            {
+              pillowId: 'default_status_bar',
+              'function': command
+            }
+          );
+          status.textContent = 'Exit request sent; waiting for Mesquite to close.';
+        } catch (error) {
+          status.textContent = 'Exit request failed: ' + String(error);
+        }
+      }
+
+      if (!window.Kindle || typeof Kindle.use !== 'function') {
+        status.textContent = 'Mesquite Kindle.js API was not loaded.';
+        return;
+      }
+
+      Kindle.use(function () {
+        button.addEventListener('click', requestExit, false);
+      });
+    }());
+  </script>
+</body>
+</html>

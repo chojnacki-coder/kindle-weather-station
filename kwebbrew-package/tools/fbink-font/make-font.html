@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>KWS FBInk font generator</title>
+<!--
+  Rasterizes Noto Sans (SIL OFL 1.1) into font.dat for render-dashboard.awk.
+  Open in a desktop browser with network access, click the button and save the
+  file as kual-extensions/kws-fbink-preview/bin/font.dat. Without a download
+  (headless browser), open it with #dump and base64-decode the marked output.
+
+  Line format: "font char advance [dx:top:pixels ...]", one token per non-blank
+  glyph column. top is relative to the baseline; pixels run bottom to top (the
+  order of a rotated KT4 row), one gray byte (1 or level * 17) each.
+-->
+<button id="save" disabled>Save font.dat</button>
+<script>
+const CDN = 'https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5/files/noto-sans-';
+const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
+const FULL = ASCII + 'ąćęłńóśźżĄĆĘŁŃÓŚŹŻ°µ³·–';
+const DIGITS = '-0123456789°';
+const FONTS = [
+  ['r16', 400, 16, FULL], ['r20', 400, 20, FULL],
+  ['b16', 700, 16, FULL], ['b20', 700, 20, FULL], ['b28', 700, 28, FULL],
+  ['b46', 700, 46, DIGITS], ['b84', 700, 84, DIGITS], ['b120', 700, 120, DIGITS]
+];
+
+function columns(ch, weight, size) {
+  const canvas = document.createElement('canvas');
+  const side = size * 3, origin = size, baseline = size * 2;
+  canvas.width = canvas.height = side;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, side, side);
+  ctx.font = `${weight} ${size}px "KWS latin", "KWS latin-ext"`;
+  ctx.fillStyle = '#000';
+  ctx.fillText(ch, origin, baseline);
+  const data = ctx.getImageData(0, 0, side, side).data;
+  const level = (x, y) => Math.round(data[(y * side + x) * 4] / 17);
+  const result = [];
+  for (let x = 0; x < side; x++) {
+    let top = -1, bottom = -1;
+    for (let y = 0; y < side; y++) {
+      if (level(x, y) < 15) {
+        if (top < 0) top = y;
+        bottom = y;
+      }
+    }
+    if (top < 0) continue;
+    const pixels = [];
+    for (let y = bottom; y >= top; y--) pixels.push(level(x, y) * 17 || 1);
+    result.push({ dx: x - origin, top: top - baseline, pixels });
+  }
+  return { advance: Math.round(ctx.measureText(ch).width * 10) / 10, result };
+}
+
+function build() {
+  const encoder = new TextEncoder();
+  const bytes = [];
+  const text = s => bytes.push(...encoder.encode(s));
+  for (const [name, weight, size, chars] of FONTS) {
+    for (const ch of chars) {
+      const glyph = columns(ch, weight, size);
+      // A space cannot be a field, so it is stored as "sp".
+      text(`${name} ${ch === ' ' ? 'sp' : ch} ${glyph.advance}`);
+      for (const column of glyph.result) {
+        text(` ${column.dx}:${column.top}:`);
+        bytes.push(...column.pixels);
+      }
+      text('\n');
+    }
+  }
+  return new Uint8Array(bytes);
+}
+
+Promise.all(['latin', 'latin-ext'].flatMap(subset => [400, 700].map(weight => {
+  const face = new FontFace(`KWS ${subset}`, `url(${CDN}${subset}-${weight}-normal.woff2)`, { weight });
+  document.fonts.add(face);
+  return face.load();
+}))).then(() => {
+  // Headless use: msedge --headless --dump-dom ".../make-font.html#dump"
+  if (location.hash === '#dump') {
+    const out = document.createElement('pre');
+    out.textContent = `BEGIN64:${btoa(Array.from(build(), b => String.fromCharCode(b)).join(''))}:END64`;
+    document.body.append(out);
+    return;
+  }
+  const button = document.getElementById('save');
+  button.disabled = false;
+  button.onclick = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([build()]));
+    link.download = 'font.dat';
+    link.click();
+  };
+});
+</script>
